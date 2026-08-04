@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Full Profile | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff8f5; color: #1e1b18; }
+    .material-symbols-outlined { vertical-align: middle; }
+    .section-card { background: white; border: 1px solid #efe6e2; border-radius: 0.75rem; padding: 1.5rem; }
+    .field-label { font-size: 0.75rem; font-weight: 600; color: #8a7171; text-transform: uppercase; letter-spacing: 0.05em; }
+    .field-value { margin-top: 0.25rem; color: #1e1b18; }
+  </style>
+</head>
+<body>
+<header class="bg-white border-b border-[#ddc0bf] px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+  <div class="flex items-center gap-6">
+    <a href="/" class="font-semibold text-xl text-[#48000b]">Eternal Ties</a>
+    <a href="/find-matches" class="text-sm text-gray-600 hover:text-[#48000b]">Find Matches</a>
+    <a href="/messages" class="text-sm text-gray-600 hover:text-[#48000b]">Messages</a>
+  </div>
+  <button onclick="history.back()" class="px-4 py-2 text-sm rounded-lg border border-[#ddc0bf]">Back</button>
+</header>
+
+<main class="max-w-4xl mx-auto p-6">
+  <div id="loading" class="text-center py-16 text-gray-500">Loading profile...</div>
+  <div id="error" class="hidden text-center py-16">
+    <p class="text-red-600 font-semibold" id="error-message"></p>
+    <a href="/find-matches" class="inline-block mt-4 text-[#48000b] underline">Back to matches</a>
+  </div>
+
+  <div id="profile-content" class="hidden space-y-6">
+    <div class="section-card flex flex-col md:flex-row gap-6 items-start">
+      <img id="profile-photo" src="" alt="" class="w-40 h-40 rounded-xl object-cover border border-[#efe6e2]"/>
+      <div class="flex-1">
+        <h1 id="profile-name" class="text-2xl font-semibold text-[#48000b] font-serif"></h1>
+        <p id="profile-summary" class="text-gray-500 mt-1"></p>
+        <p id="profile-personality" class="text-sm text-gray-600 mt-3"></p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="text-lg font-semibold text-[#48000b] mb-4">Personal Details</h2>
+      <div id="personal-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </div>
+
+    <div class="section-card">
+      <h2 class="text-lg font-semibold text-[#48000b] mb-4">Contact & Address</h2>
+      <div id="address-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </div>
+
+    <div id="education-section" class="section-card hidden">
+      <h2 class="text-lg font-semibold text-[#48000b] mb-4">Education & Career</h2>
+      <div id="education-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </div>
+
+    <div id="family-section" class="section-card hidden">
+      <h2 class="text-lg font-semibold text-[#48000b] mb-4">Family Details</h2>
+      <div id="family-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </div>
+
+    <div id="horoscope-section" class="section-card hidden">
+      <h2 class="text-lg font-semibold text-[#48000b] mb-4">Horoscope</h2>
+      <div id="horoscope-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) window.location.href = "/login";
+
+const params = new URLSearchParams(window.location.search);
+const profileId = params.get("id");
+if (!profileId) {
+  showError("Profile not specified.");
+}
+
+function authHeaders() {
+  return { "Authorization": "Bearer " + token };
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
+
+function field(label, value) {
+  if (value == null || value === "") return "";
+  return `
+    <div>
+      <div class="field-label">${escapeHtml(label)}</div>
+      <div class="field-value">${escapeHtml(String(value))}</div>
+    </div>`;
+}
+
+function renderFields(container, entries) {
+  container.innerHTML = entries.map(([label, value]) => field(label, value)).join("");
+}
+
+function showError(message) {
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("error").classList.remove("hidden");
+  document.getElementById("error-message").textContent = message;
+}
+
+function boolLabel(value) {
+  if (value == null) return null;
+  return value ? "Yes" : "No";
+}
+
+async function loadProfile() {
+  const res = await fetch(`/api/profiles/${profileId}/full`, { headers: authHeaders() });
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    showError(data.message || "Could not load profile.");
+    return;
+  }
+
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("profile-content").classList.remove("hidden");
+
+  document.getElementById("profile-photo").src = data.photoUrl || "/profile/photo/" + profileId;
+  document.getElementById("profile-name").textContent = data.displayName || "Profile";
+  const location = [data.city, data.state, data.country].filter(Boolean).join(", ");
+  const ageText = data.age != null ? `${data.age} yrs` : "";
+  document.getElementById("profile-summary").textContent =
+    [data.gender, ageText, data.community, location].filter(Boolean).join(" · ");
+  document.getElementById("profile-personality").textContent = data.personality || "";
+
+  renderFields(document.getElementById("personal-grid"), [
+    ["Date of Birth", data.dob],
+    ["Height (cm)", data.height],
+    ["Weight (kg)", data.weight],
+    ["Blood Group", data.bloodGroup],
+    ["Complexion", data.complexion],
+    ["Disability", data.disability],
+    ["Uses Lens", boolLabel(data.lens)],
+    ["Uses Spectacles", boolLabel(data.spectacles)],
+    ["Aadhaar", data.aadhaarMasked],
+    ["PAN", data.panMasked]
+  ]);
+
+  renderFields(document.getElementById("address-grid"), [
+    ["Mobile", data.mobile],
+    ["Address", [data.addressLine1, data.addressLine2].filter(Boolean).join(", ")],
+    ["Landmark", data.landmark],
+    ["City", data.city],
+    ["District", data.district],
+    ["State", data.state],
+    ["Country", data.country],
+    ["Pincode", data.pincode]
+  ]);
+
+  if (data.education) {
+    document.getElementById("education-section").classList.remove("hidden");
+    renderFields(document.getElementById("education-grid"), [
+      ["Highest Education", data.education.highestEducation],
+      ["Institution", data.education.institution],
+      ["Field of Study", data.education.fieldOfStudy],
+      ["Graduation Year", data.education.graduationYear],
+      ["Occupation", data.education.occupation],
+      ["Company", data.education.companyName],
+      ["Annual Income", data.education.annualIncome],
+      ["Skills", data.education.skills]
+    ]);
+  }
+
+  if (data.family) {
+    document.getElementById("family-section").classList.remove("hidden");
+    renderFields(document.getElementById("family-grid"), [
+      ["Father's Name", data.family.fatherName],
+      ["Mother's Name", data.family.motherName],
+      ["Father's Occupation", data.family.fatherOccupation],
+      ["Mother's Occupation", data.family.motherOccupation],
+      ["Siblings", data.family.siblingDetails],
+      ["Family Type", data.family.familyType],
+      ["Family Values", data.family.familyValues],
+      ["Family Location", data.family.familyLocation],
+      ["Family Status", data.family.familyStatus],
+      ["Family Contact", data.family.familyContact]
+    ]);
+  }
+
+  if (data.horoscope) {
+    document.getElementById("horoscope-section").classList.remove("hidden");
+    renderFields(document.getElementById("horoscope-grid"), [
+      ["Horoscope Available", data.horoscope.horoscopeAvailable],
+      ["Date of Birth", data.horoscope.dateOfBirth],
+      ["Birth Time Known", data.horoscope.birthTimeKnown],
+      ["Time of Birth", data.horoscope.timeOfBirth],
+      ["Place of Birth", data.horoscope.placeOfBirth],
+      ["Manglik Status", data.horoscope.manglikStatus],
+      ["Moon Sign", data.horoscope.moonSign],
+      ["Matching Preference", data.horoscope.horoscopeMatchingPreference]
+    ]);
+  }
+}
+
+loadProfile();
+</script>
+</body>
+</html>

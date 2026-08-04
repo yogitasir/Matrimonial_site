@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en" xmlns:th="http://www.w3.org/1999/xhtml"><head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Sarthi maratha</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#e9e1dc",
+                      "on-tertiary-fixed-variant": "#4c463c",
+                      "outline": "#8a7171",
+                      "on-tertiary-fixed": "#1f1b13",
+                      "tertiary-fixed": "#ebe1d4",
+                      "on-secondary-fixed-variant": "#5d4201",
+                      "secondary-container": "#fed488",
+                      "surface-bright": "#fff8f5",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-container": "#785a1a",
+                      "inverse-on-surface": "#f8efea",
+                      "surface-tint": "#a43940",
+                      "tertiary-fixed-dim": "#cfc5b9",
+                      "secondary-fixed": "#ffdea5",
+                      "error": "#ba1a1a",
+                      "background": "#fff8f5",
+                      "primary-fixed": "#ffdad9",
+                      "secondary": "#775a19",
+                      "secondary-fixed-dim": "#e9c176",
+                      "on-tertiary-container": "#a49c90",
+                      "surface-container-low": "#fbf2ed",
+                      "surface-dim": "#e1d8d4",
+                      "error-container": "#ffdad6",
+                      "on-surface": "#1e1b18",
+                      "on-surface-variant": "#574241",
+                      "primary-fixed-dim": "#ffb3b3",
+                      "on-primary-container": "#f5767a",
+                      "tertiary": "#231f17",
+                      "outline-variant": "#ddc0bf",
+                      "on-primary-fixed-variant": "#85222a",
+                      "surface-container-high": "#efe6e2",
+                      "inverse-primary": "#ffb3b3",
+                      "inverse-surface": "#34302c",
+                      "on-error": "#ffffff",
+                      "tertiary-container": "#39342b",
+                      "primary": "#48000b",
+                      "surface-container": "#f5ece7",
+                      "on-background": "#1e1b18",
+                      "surface-variant": "#e9e1dc",
+                      "primary-container": "#6b0d1a",
+                      "surface": "#fff8f5",
+                      "on-primary": "#ffffff",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-fixed": "#410009",
+                      "on-secondary-fixed": "#261900",
+                      "on-secondary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "stack-sm": "8px",
+                      "stack-md": "16px",
+                      "margin-mobile": "16px",
+                      "stack-lg": "32px",
+                      "gutter": "24px",
+                      "container-max": "1200px",
+                      "margin-desktop": "40px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Noto Serif"],
+                      "body-md": ["Plus Jakarta Sans"],
+                      "body-lg": ["Plus Jakarta Sans"],
+                      "display-lg": ["Noto Serif"],
+                      "label-lg": ["Plus Jakarta Sans"],
+                      "label-md": ["Plus Jakarta Sans"],
+                      "headline-md": ["Noto Serif"],
+                      "headline-lg": ["Noto Serif"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .text-shadow-warm {
+            text-shadow: 0 2px 4px rgba(107, 13, 26, 0.1);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 250px);
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+        }
+        .premium-blur {
+            backdrop-filter: blur(8px);
+            background: rgba(255, 248, 245, 0.85);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md selection:bg-secondary-container pb-24 md:pb-0">
+<!-- Top Navigation -->
+<header class="bg-surface dark:bg-surface-dim shadow-sm w-full top-0 sticky z-50">
+    <nav class="flex justify-between items-center w-full px-4 sm:px-6 md:px-margin-desktop py-3 md:py-4 max-w-container-max mx-auto gap-3">
+        <div class="flex items-center gap-3 md:gap-stack-lg min-w-0">
+            <a th:href="@{/}" class="font-headline-md text-headline-md text-primary dark:text-primary-fixed tracking-tight shrink-0 hover:opacity-80 transition-opacity">Eternal Ties</a>
+            <div class="hidden md:flex gap-stack-md items-center">
+                <a th:href="@{/find-matches}" class="font-label-lg text-label-lg text-primary font-bold border-b-2 border-primary pb-1">Find Matches</a>
+                <a class="font-label-lg text-label-lg text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200" href="#">Premium</a>
+                <a th:href="@{/success}" class="font-label-lg text-label-lg text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200">Success Stories</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 md:gap-stack-md shrink-0">
+            <div class="hidden md:flex items-center bg-surface-container rounded-full px-4 py-1.5 border border-outline-variant">
+                <span class="material-symbols-outlined text-on-surface-variant mr-2">search</span>
+                <input class="bg-transparent border-none focus:ring-0 text-label-md w-32 xl:w-48" placeholder="Quick search..." type="text"/>
+            </div>
+            <button type="button" class="material-symbols-outlined text-on-surface-variant p-2 hidden sm:inline-flex hover:text-primary transition-colors">notifications</button>
+            <button type="button" onclick="window.location.href='/login'" class="bg-primary-container text-on-primary px-4 md:px-6 py-2 rounded-full font-label-lg text-label-md md:text-label-lg hover:opacity-90 transition-opacity active:scale-95 whitespace-nowrap">Sign In</button>
+        </div>
+    </nav>
+</header>
+<main>
+    <!-- Hero Section -->
+    <section class="relative min-h-[870px] flex items-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="w-full h-full bg-cover bg-center" data-alt="A cinematic, high-quality photograph of an elegant couple walking through a lush, sun-drenched garden during the golden hour. The soft morning light reflects off a vintage manor in the background, creating a warm and sophisticated atmosphere. The color palette is rich with deep burgundy accents in their attire and soft gold highlights in the flora. The mood is serene, romantic, and deeply aspirational, embodying the premium essence of the brand."
+                 style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAbw-HIa4xJnc3Ff1XLHfxdE0yO5xLxoP7OUDy7-usf-cgVtQj6d1DnjWvqcn4cunGfWFnfvy0QI4ThPF2C_k5zQhgn0Qu8ohTJcpL5SG9M3vUutetSjtujpWVoguf77MnOtBWqDON1YuhCpwRv3oQFNyhyyC74edneAPw4pUBtF4hkD2o3qG5AMoJQ04UVRyuEAiZv5xl3QjktbNsuaPITyTPo5ozbyV0xHkb8hsq0VtFIJkEFY1Y3xupR897j8t03vsaSPRO0ABnh')"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-background via-background/60 to-transparent"></div>
+        </div>
+        <div class="relative z-10 w-full px-margin-desktop max-w-container-max mx-auto py-stack-lg">
+            <div class="max-w-[600px] space-y-stack-md">
+                <span class="inline-block px-4 py-1 bg-secondary-container text-on-secondary-container text-label-md rounded-full mb-stack-sm">Elite Matrimony</span>
+                <h1 class="font-display-lg text-display-lg text-primary leading-tight">Finding Your Life Partner, With Heritage &amp; Heart</h1>
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-[500px]">
+                    A legacy of trust. A future of connection. We curate meaningful relationships for the discerning individual seeking a lifetime of shared values.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-stack-md pt-stack-md">
+                    <button class="bg-primary text-on-primary px-8 py-4 rounded-lg font-label-lg text-lg flex items-center justify-center gap-2 shadow-lg shadow-primary/10 hover:-translate-y-0.5 transition-transform">
+                        Find Your Match
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </button>
+                    <button class="border-2 border-primary text-primary px-8 py-4 rounded-lg font-label-lg text-lg flex items-center justify-center gap-2 hover:bg-primary/5 transition-colors">
+                        Explore Success Stories
+                    </button>
+                </div>
+                <div class="flex items-center gap-4 pt-stack-lg">
+                    <div class="flex -space-x-3">
+                        <div class="w-10 h-10 rounded-full border-2 border-surface bg-slate-200 overflow-hidden">
+                            <img class="w-full h-full object-cover" data-alt="Close-up studio portrait of a sophisticated man in his early 30s, looking confident and smiling warmly. High-end lighting, warm tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDh-f-KODG7L_MWYhkqsbMSfSHJJfyXKUNJM_fxumsCjhl-YoAUz0y0LECiuIAxjDQJXNpZBLI1U-ERkRuRZwyrlTRl5VJjpOTbuF4VeCw1zZXtZ6wNUlxDHuGHCa_VpcNA2JjTkJitlo5W3HNZ5F4LJaCxBEW2f8hTH4B5LK0T85ZbymgNp9YvIYV3MzqFHYcgXp7IWXK75pDzn1zzbXEnCLD_z4RptMKGsQEDwf63NPZp-Im7wD08LKrbDoGRMA447VF30zgx-LLh"/>
+                        </div>
+                        <div class="w-10 h-10 rounded-full border-2 border-surface bg-slate-200 overflow-hidden">
+                            <img class="w-full h-full object-cover" data-alt="Close-up studio portrait of a professional woman in her late 20s, with elegant jewelry and a gentle expression. High-end lighting, warm tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABsWN2B3VVxGVBeE3__38Hc2SLNCmCbgCzLXkKCozGK5jJ8hayukNR2RP_3OMhI12KKVhd0PLe3QVZqwDtpqUCXx6ClULt343hRm2vsIZYWmwKUxOtkqKHXkhe1qPw0K9cN2TBNiopKH2WHfYapZNboEfSE-6GmreAF4EtvplPfwtbwocrJyu1kVK1YEAdSYM0t3Cxw1WvXxgP4TP9cMh65CMiTBOre3NZtbfRhztmB6kHl552atfWCrjDSWYdPDolaZLo8wLYbLRQ"/>
+                        </div>
+                        <div class="w-10 h-10 rounded-full border-2 border-surface bg-slate-200 overflow-hidden">
+                            <img class="w-full h-full object-cover" data-alt="Close-up studio portrait of an attractive man in his late 30s, representing trustworthiness and success. High-end lighting, warm tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgNWp5ZKwdTZXPI2PGTAuZmBH57JpENZh_D5LmKrIufLfU4kTl3cbga7OJCzoNt5pX09Agdu8SnAt7VV83tXnNtGusaHxdrDAtH8y7VRibQ2eIFq7Ehgshl68w3uI_xRa_HqW-61NycW0ygcVlehdXRcSnUHF2Xyn-1KaoNyNke2A6rf7UbumKELmYuApmsol1ECmxMHUXCluK9xI0KGwK2-KeOD9D2Y7zXqU9Y-IgwZNgbSf94OVHRCDykNUa9tjGmTbKvEAJQfGJ"/>
+                        </div>
+                    </div>
+                    <p class="text-label-md text-on-surface-variant">Trusted by <span class="font-bold text-primary">10,000+</span> premium members</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Sophisticated Search Preview -->
+    <section class="py-stack-lg -mt-16 relative z-20">
+        <div class="max-w-container-max mx-auto px-margin-desktop">
+            <form id="profile-search-form" class="bg-surface p-8 rounded-xl shadow-xl border border-outline-variant flex flex-col md:flex-row gap-gutter items-end">
+                <div class="flex-1 w-full space-y-2">
+                    <label class="font-label-lg text-primary block" for="filter-looking-for">Looking for</label>
+                    <select id="filter-looking-for" class="w-full bg-surface-container-low border-outline-variant rounded-lg p-3 text-body-md focus:border-secondary transition-colors">
+                        <option value="">Any</option>
+                        <option value="GROOM">A Groom</option>
+                        <option value="BRIDE">A Bride</option>
+                    </select>
+                </div>
+                <div class="flex-1 w-full space-y-2">
+                    <label class="font-label-lg text-primary block">Age Range</label>
+                    <div class="flex items-center gap-2">
+                        <input id="filter-min-age" class="w-full bg-surface-container-low border-outline-variant rounded-lg p-3 text-body-md focus:border-secondary transition-colors" placeholder="24" type="number" min="18" max="80"/>
+                        <span class="text-on-surface-variant">to</span>
+                        <input id="filter-max-age" class="w-full bg-surface-container-low border-outline-variant rounded-lg p-3 text-body-md focus:border-secondary transition-colors" placeholder="35" type="number" min="18" max="80"/>
+                    </div>
+                </div>
+                <div class="flex-1 w-full space-y-2">
+                    <label class="font-label-lg text-primary block" for="filter-community">Religion / Community</label>
+                    <select id="filter-community" class="w-full bg-surface-container-low border-outline-variant rounded-lg p-3 text-body-md focus:border-secondary transition-colors">
+                        <option value="">All Religions</option>
+                        <option value="Hindu">Hindu</option>
+                        <option value="Muslim">Muslim</option>
+                        <option value="Sikh">Sikh</option>
+                        <option value="Christian">Christian</option>
+                    </select>
+                </div>
+                <div class="flex-1 w-full space-y-2">
+                    <label class="font-label-lg text-primary block" for="filter-location">Location</label>
+                    <input id="filter-location" class="w-full bg-surface-container-low border-outline-variant rounded-lg p-3 text-body-md focus:border-secondary transition-colors" placeholder="City or Region" type="text"/>
+                </div>
+                <button type="submit" class="bg-primary text-on-primary h-[52px] px-8 rounded-lg font-label-lg flex items-center justify-center gap-2 hover:opacity-90 transition-all w-full md:w-auto">
+                    <span class="material-symbols-outlined">search</span>
+                    Search
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Featured Profiles -->
+    <section id="featured-profiles-section" class="py-stack-lg bg-surface">
+        <div class="max-w-container-max mx-auto px-margin-desktop">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-stack-lg">
+                <div>
+                    <h2 class="font-headline-lg text-headline-lg text-primary">Featured Profiles</h2>
+                    <p id="profiles-result-summary" class="text-body-md text-on-surface-variant mt-1">Loading profiles...</p>
+                </div>
+                <div class="flex items-center gap-2 text-on-surface-variant">
+                    <span class="font-label-lg">Sort by:</span>
+                    <select id="profile-sort" class="bg-transparent border border-outline-variant rounded-lg px-3 py-2 focus:ring-0 text-label-lg text-primary font-bold cursor-pointer">
+                        <option value="newest">Newest First</option>
+                        <option value="recently-active">Recently Active</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="profiles-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm"></div>
+
+            <div id="profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+                <div class="col-span-full text-center py-12 text-on-surface-variant">Loading profiles...</div>
+            </div>
+
+            <div id="profiles-pagination" class="mt-stack-lg flex justify-center items-center gap-2 flex-wrap"></div>
+        </div>
+    </section>
+
+    <!-- Trust & Security Highlights -->
+    <section class="py-stack-lg bg-surface-container-low">
+        <div class="max-w-container-max mx-auto px-margin-desktop">
+            <div class="text-center mb-stack-lg space-y-4">
+                <h2 class="font-headline-lg text-headline-lg text-primary">Trust is Our Foundation</h2>
+                <p class="text-body-md text-on-surface-variant max-w-[600px] mx-auto">We understand the importance of security and authenticity in your search for a life partner.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+                <div class="bg-surface p-8 rounded-xl border border-outline-variant hover:shadow-md transition-shadow flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center mb-stack-md">
+                        <span class="material-symbols-outlined text-primary text-3xl">verified_user</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-2">100% Verified Profiles</h3>
+                    <p class="text-body-md text-on-surface-variant">Every member undergoes a multi-step verification process to ensure authenticity and safety.</p>
+                </div>
+                <div class="bg-surface p-8 rounded-xl border border-outline-variant hover:shadow-md transition-shadow flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-secondary-container rounded-full flex items-center justify-center mb-stack-md">
+                        <span class="material-symbols-outlined text-on-secondary-container text-3xl">lock</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-2">Privacy Control</h3>
+                    <p class="text-body-md text-on-surface-variant">You have absolute control over who sees your photos and profile details.</p>
+                </div>
+                <div class="bg-surface p-8 rounded-xl border border-outline-variant hover:shadow-md transition-shadow flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-tertiary-fixed rounded-full flex items-center justify-center mb-stack-md">
+                        <span class="material-symbols-outlined text-on-tertiary-fixed text-3xl">support_agent</span>
+                    </div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-2">Dedicated Advisors</h3>
+                    <p class="text-body-md text-on-surface-variant">Our relationship managers are available to guide you through every step of the journey.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- How It Works (Bento) -->
+    <section class="py-stack-lg">
+        <div class="max-w-container-max mx-auto px-margin-desktop">
+            <h2 class="font-headline-lg text-headline-lg text-primary text-center mb-stack-lg">How Eternal Ties Works</h2>
+            <div class="bento-grid">
+                <div class="col-span-1 md:col-span-2 row-span-1 bg-primary text-on-primary p-8 rounded-2xl flex flex-col justify-end relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8">
+                        <span class="text-6xl font-bold opacity-10">01</span>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="material-symbols-outlined text-4xl mb-4">edit_note</span>
+                        <h3 class="font-headline-md text-headline-md mb-2">Create Your Legacy</h3>
+                        <p class="text-body-md opacity-80">Tell your story through a detailed profile that highlights your values, interests, and aspirations.</p>
+                    </div>
+                </div>
+                <div class="col-span-1 md:col-span-1 row-span-1 bg-secondary-container text-on-secondary-container p-8 rounded-2xl flex flex-col justify-end relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8">
+                        <span class="text-6xl font-bold opacity-10">02</span>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="material-symbols-outlined text-4xl mb-4">auto_awesome</span>
+                        <h3 class="font-headline-md text-headline-md mb-2">Smart Discovery</h3>
+                        <p class="text-body-md opacity-80">Our intelligent matchmaking engine presents profiles tailored to your specific preferences.</p>
+                    </div>
+                </div>
+                <div class="col-span-1 md:col-span-1 row-span-1 bg-surface-container-highest p-8 rounded-2xl flex flex-col justify-end relative overflow-hidden group border border-outline-variant">
+                    <div class="absolute top-0 right-0 p-8">
+                        <span class="text-6xl font-bold opacity-10">03</span>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="material-symbols-outlined text-4xl mb-4 text-primary">chat_bubble</span>
+                        <h3 class="font-headline-md text-headline-md text-primary mb-2">Connect Safely</h3>
+                        <p class="text-body-md text-on-surface-variant">Start conversations within our secure platform and get to know potential matches.</p>
+                    </div>
+                </div>
+                <div class="col-span-1 md:col-span-2 row-span-1 bg-surface-container-low p-8 rounded-2xl flex flex-col md:flex-row items-center gap-gutter relative overflow-hidden border border-outline-variant">
+                    <div class="md:w-1/2 space-y-4">
+                        <div class="flex items-center gap-2 text-primary">
+                            <span class="material-symbols-outlined">favorite</span>
+                            <span class="font-label-lg">STEP 04</span>
+                        </div>
+                        <h3 class="font-headline-md text-headline-md text-primary">Meet and Forever</h3>
+                        <p class="text-body-md text-on-surface-variant">Transition from online conversation to real-world connection and begin your life journey together.</p>
+                    </div>
+                    <div class="md:w-1/2 w-full h-48 rounded-xl overflow-hidden shadow-inner">
+                        <img class="w-full h-full object-cover" data-alt="A stylized, artistic overhead shot of two hands holding wedding bands, placed on a premium textured fabric. Soft focus, editorial photography style. The colors are muted gold and ivory with a touch of deep burgundy ribbon. This image conveys the final goal of the matrimonial journey: a successful and elegant union." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZJej5txpuCuSJeN6TKJrYmLQPDNbJl3itvfSxgSrznKYc8uYbcOU31ZWTu3852jWyMtGlSOhnPRe-JWB8aQxgjtKfILUhoszweTe-Ey_cJxZCIywf4vzQZUgN6uYzDPhxh3NWP8eZl2dwsMK_nAke_luz3QLC97hMnzoGsyaoWubzVFQvbTdFRiDO9DvW68loA-pAMzG7iPQoXKzIg8SOvAEE5IIrKFYvLDoV05jndJ9gPUItZtfMMAcOS9V-JcJQN1Y2hlKCbxSf"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Success Stories (Editorial Carousel Preview) -->
+    <section class="py-stack-lg bg-surface-container-low overflow-hidden">
+        <div class="max-w-container-max mx-auto px-margin-desktop">
+            <div class="flex justify-between items-end mb-stack-lg">
+                <div class="space-y-2">
+                    <h2 class="font-headline-lg text-headline-lg text-primary">Real Connections, Lasting Ties</h2>
+                    <p class="text-body-md text-on-surface-variant">Read stories from members who found their life partner on Eternal Ties.</p>
+                </div>
+                <div class="hidden md:flex gap-4">
+                    <button class="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-highest transition-colors">
+                        <span class="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <button class="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-highest transition-colors">
+                        <span class="material-symbols-outlined">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+                <!-- Story 1 -->
+                <div class="bg-surface rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-sm border border-outline-variant group hover:shadow-md transition-shadow">
+                    <div class="md:w-2/5 h-64 md:h-auto overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A joyful wedding portrait of a couple in traditional attire, smiling at each other. The photography is high-end and cinematic, capturing raw emotion. The background is a beautifully decorated heritage venue with soft, warm lighting. The image emphasizes happiness, culture, and the success of the matchmaking process." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj44_63WZk5zXSoqOPXJYRs2HLEYc_79ne8R0Mp7-h99BcTCNAF5kKMMS6dXMg_dCKCBkHnx7moOIiXaHkmPgMWyiTrPRq6Up4KdaFW0G6WVPbrHAO0FQ1AC84kzmzOftg8oYbPTmb4WbC1U2sniwKCbaROntfeidVlRBnYc-3i94InzmgPn_3twNu1A3F8ekehVysvFr8f8MkKLqI1ZNDCWNl-KZnw1_dGyS3c0I2NYFnbfpfQa2dFKoPlppTAjUThwAVIyBy69sY"/>
+                    </div>
+                    <div class="md:w-3/5 p-8 flex flex-col justify-center">
+                        <div class="text-secondary mb-4 flex">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                        </div>
+                        <p class="italic text-body-lg text-on-surface mb-4">"Eternal Ties understood exactly what we were looking for. The curated matches were of exceptional quality."</p>
+                        <h4 class="font-headline-md text-headline-md text-primary">Ananya &amp; Vikram</h4>
+                        <p class="text-label-md text-on-surface-variant">Married in November 2023</p>
+                    </div>
+                </div>
+                <!-- Story 2 -->
+                <div class="bg-surface rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-sm border border-outline-variant group hover:shadow-md transition-shadow">
+                    <div class="md:w-2/5 h-64 md:h-auto overflow-hidden">
+                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A modern couple laughing together while sitting in a contemporary living room, looking at a photo album. The lighting is bright and airy, creating a homey and authentic vibe. They look genuinely connected and happy. The styling is minimalist and high-end, aligning with the premium brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrtP9Eev-ZcyHHvcM3_ax-VKnEE2yB--clcIH5lJdpmntQhZpMof9CbSxD7Q-8tAn_6Fz7GhW-yC7o4xjclNfrkrAQ_hUE-GK7RcmF5nwItljzTfkckghAjf6eKfH8_h_5ToDah9tHghMZJFgXrszT9jvaRJgUxjNZLbWbmwOSPCexNnzbZ3SNHsapWwho11z-KWy8aVXL_Qc4gutrYh1gqyR5Ofn4LYok2hAn4VOZeXDjBPMHOOCj6sVr5c4wCgT8d9Z96DkHq7xL"/>
+                    </div>
+                    <div class="md:w-3/5 p-8 flex flex-col justify-center">
+                        <div class="text-secondary mb-4 flex">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+                        </div>
+                        <p class="italic text-body-lg text-on-surface mb-4">"The privacy controls made me feel safe. I found someone who truly shares my perspective on life."</p>
+                        <h4 class="font-headline-md text-headline-md text-primary">Rohan &amp; Sneha</h4>
+                        <p class="text-label-md text-on-surface-variant">Engaged in February 2024</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- CTA Section -->
+    <section class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 z-0 bg-primary-container">
+
+        </div>
+        <div class="relative z-10 max-w-container-max mx-auto px-margin-desktop text-center">
+            <h2 class="font-display-lg text-display-lg text-on-primary mb-stack-md">Ready to Begin Your Journey?</h2>
+            <p class="text-body-lg text-on-primary opacity-80 max-w-[700px] mx-auto mb-stack-lg">Join thousands of premium members who have already started their search for a meaningful connection. Your partner is out there.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-stack-md">
+                <button class="bg-secondary-container text-on-secondary-container px-10 py-4 rounded-lg font-label-lg text-lg hover:scale-105 transition-transform active:scale-95 shadow-lg">Get Started Free</button>
+                <button class="border-2 border-on-primary text-on-primary px-10 py-4 rounded-lg font-label-lg text-lg hover:bg-on-primary/10 transition-colors">Talk to an Advisor</button>
+            </div>
+        </div>
+    </section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-highest dark:bg-surface-container-low w-full mt-stack-lg">
+    <div class="w-full px-margin-desktop py-stack-lg flex flex-col items-center gap-stack-md text-center max-w-container-max mx-auto">
+        <div class="font-headline-md text-headline-md text-primary mb-4">Eternal Ties</div>
+        <div class="flex flex-wrap justify-center gap-stack-lg mb-4">
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Community Guidelines</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Support</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Privacy Policy</a>
+            <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Terms of Service</a>
+        </div>
+        <div class="flex gap-4 mb-6">
+            <a class="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center hover:border-primary transition-colors" href="#">
+                <span class="material-symbols-outlined text-primary">public</span>
+            </a>
+            <a class="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center hover:border-primary transition-colors" href="#">
+                <span class="material-symbols-outlined text-primary">thumb_up</span>
+            </a>
+            <a class="w-10 h-10 rounded-full bg-surface border border-outline-variant flex items-center justify-center hover:border-primary transition-colors" href="#">
+                <span class="material-symbols-outlined text-primary">share</span>
+            </a>
+        </div>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-[600px] opacity-70">
+            © 2024 Eternal Ties Matrimonial Services. Designed for lasting connections.
+        </p>
+    </div>
+</footer>
+<!-- Mobile Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 sm:px-4 py-2 bg-surface dark:bg-surface-container border-t border-outline-variant shadow-lg md:hidden">
+    <a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-3 sm:px-4 py-1 active:scale-95 transition-all min-w-0" href="/">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="font-label-md text-label-md truncate">Home</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all min-w-0" href="/find-matches">
+        <span class="material-symbols-outlined">group</span>
+        <span class="font-label-md text-label-md truncate">Matches</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all min-w-0" href="/success">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span class="font-label-md text-label-md truncate">Stories</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high px-2 py-1 rounded-lg transition-all min-w-0" href="/login">
+        <span class="material-symbols-outlined">account_circle</span>
+        <span class="font-label-md text-label-md truncate">Sign In</span>
+    </a>
+</nav>
+<script>
+    const PAGE_SIZE = 4;
+    let currentPage = 0;
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text ?? "";
+        return div.innerHTML;
+    }
+
+    function getFilterParams(page = currentPage) {
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("size", String(PAGE_SIZE));
+        params.set("sort", document.getElementById("profile-sort").value);
+
+        const lookingFor = document.getElementById("filter-looking-for").value;
+        const minAge = document.getElementById("filter-min-age").value;
+        const maxAge = document.getElementById("filter-max-age").value;
+        const community = document.getElementById("filter-community").value;
+        const location = document.getElementById("filter-location").value.trim();
+
+        if (lookingFor) params.set("lookingFor", lookingFor);
+        if (minAge) params.set("minAge", minAge);
+        if (maxAge) params.set("maxAge", maxAge);
+        if (community) params.set("community", community);
+        if (location) params.set("location", location);
+
+        return params;
+    }
+
+    function showProfilesError(message) {
+        const el = document.getElementById("profiles-error");
+        el.textContent = message;
+        el.classList.remove("hidden");
+    }
+
+    function hideProfilesError() {
+        document.getElementById("profiles-error").classList.add("hidden");
+    }
+
+    function renderProfileCard(profile) {
+        const location = [profile.city, profile.state].filter(Boolean).join(", ");
+        const ageText = profile.age != null ? `, ${profile.age}` : "";
+        const verifiedBadge = profile.verified
+            ? `<span class="flex items-center gap-1 text-label-md text-secondary">
+                    <span class="material-symbols-outlined text-sm">verified</span>
+                    Verified
+               </span>`
+            : "";
+
+        return `
+            <div class="bg-surface-container-low rounded-xl overflow-hidden border border-outline-variant group hover:shadow-lg transition-all duration-300">
+                <div class="h-64 overflow-hidden relative">
+                    <img src="${escapeHtml(profile.photoUrl)}" alt="${escapeHtml(profile.displayName)}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                         onerror="this.src='https://via.placeholder.com/400x500/f5ece7/6b0d1a?text=Profile'"/>
+                    <div class="absolute top-3 right-3 bg-surface/90 backdrop-blur-sm p-1.5 rounded-full">
+                        <span class="material-symbols-outlined text-primary text-lg">favorite</span>
+                    </div>
+                </div>
+                <div class="p-4 space-y-2">
+                    <div class="flex justify-between items-start gap-2">
+                        <h3 class="font-headline-md text-lg text-primary">${escapeHtml(profile.displayName)}${ageText}</h3>
+                        ${verifiedBadge}
+                    </div>
+                    <p class="text-body-md text-on-surface-variant flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">location_on</span>
+                        ${escapeHtml(location || "Location not set")}
+                    </p>
+                    ${profile.community ? `<p class="text-label-md text-on-surface-variant">${escapeHtml(profile.community)}</p>` : ""}
+                    <button type="button" onclick="handleViewProfile()" class="w-full mt-2 border border-primary text-primary py-2 rounded-lg font-label-lg hover:bg-primary hover:text-on-primary transition-colors">View Profile</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPagination(data) {
+        const container = document.getElementById("profiles-pagination");
+        if (!data.totalPages || data.totalPages <= 1) {
+            container.innerHTML = "";
+            return;
+        }
+
+        const pages = [];
+        const totalPages = data.totalPages;
+        const current = data.page;
+
+        pages.push(`
+            <button type="button" ${current === 0 ? "disabled" : ""} onclick="goToPage(${current - 1})"
+                class="w-10 h-10 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors disabled:opacity-40">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+        `);
+
+        for (let i = 0; i < totalPages; i++) {
+            if (totalPages > 7 && i > 2 && i < totalPages - 3 && Math.abs(i - current) > 1) {
+                if (pages[pages.length - 1] !== `<span class="text-on-surface-variant px-2">...</span>`) {
+                    pages.push(`<span class="text-on-surface-variant px-2">...</span>`);
+                }
+                continue;
+            }
+
+            const active = i === current;
+            pages.push(`
+                <button type="button" onclick="goToPage(${i})"
+                    class="w-10 h-10 rounded-lg ${active ? "bg-primary text-on-primary" : "border border-outline-variant text-on-surface-variant hover:bg-surface-container-high"} font-label-lg transition-colors">
+                    ${i + 1}
+                </button>
+            `);
+        }
+
+        pages.push(`
+            <button type="button" ${current >= totalPages - 1 ? "disabled" : ""} onclick="goToPage(${current + 1})"
+                class="px-4 h-10 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors font-label-lg gap-1 disabled:opacity-40">
+                Next
+                <span class="material-symbols-outlined text-sm">chevron_right</span>
+            </button>
+        `);
+
+        container.innerHTML = pages.join("");
+    }
+
+    function updateResultSummary(data) {
+        const summary = document.getElementById("profiles-result-summary");
+        if (!data.totalElements) {
+            summary.textContent = "No profiles match your search.";
+            return;
+        }
+
+        const start = data.page * data.size + 1;
+        const end = Math.min(start + data.content.length - 1, data.totalElements);
+        summary.textContent = `Showing ${start}-${end} of ${data.totalElements} profiles`;
+    }
+
+    async function loadProfiles(page = 0) {
+        currentPage = page;
+        hideProfilesError();
+
+        const grid = document.getElementById("profiles-grid");
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-on-surface-variant">Loading profiles...</div>`;
+
+        try {
+            const params = getFilterParams(page);
+            const response = await fetch(`/api/profiles/search?${params.toString()}`);
+            if (!response.ok) {
+                throw new Error("Failed to load profiles");
+            }
+
+            const data = await response.json();
+            updateResultSummary(data);
+
+            if (!data.content || !data.content.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-on-surface-variant">No profiles found. Try adjusting your filters.</div>`;
+                document.getElementById("profiles-pagination").innerHTML = "";
+                return;
+            }
+
+            grid.innerHTML = data.content.map(renderProfileCard).join("");
+            renderPagination(data);
+
+            document.getElementById("featured-profiles-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+            showProfilesError("Could not load profiles. Please make sure the backend is running.");
+            grid.innerHTML = `<div class="col-span-full text-center py-12 text-red-600">Error loading profiles</div>`;
+            document.getElementById("profiles-pagination").innerHTML = "";
+            document.getElementById("profiles-result-summary").textContent = "Unable to load profiles.";
+        }
+    }
+
+    function goToPage(page) {
+        loadProfiles(page);
+    }
+
+    document.getElementById("profile-search-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        loadProfiles(0);
+    });
+
+    document.getElementById("profile-sort").addEventListener("change", () => {
+        loadProfiles(0);
+    });
+
+    // Micro-interaction for the search preview inputs
+    document.querySelectorAll('#profile-search-form input, #profile-search-form select').forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            label?.classList.add('text-secondary');
+        });
+        input.addEventListener('blur', () => {
+            const label = input.closest('.space-y-2')?.querySelector('label');
+            label?.classList.remove('text-secondary');
+        });
+    });
+
+    // Simple scroll reveal for sections
+    const observerOptions = { threshold: 0.1 };
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('opacity-100', 'translate-y-0');
+                entry.target.classList.remove('opacity-0', 'translate-y-10');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('section').forEach(section => {
+        section.classList.add('transition-all', 'duration-1000', 'opacity-0', 'translate-y-10');
+        observer.observe(section);
+    });
+
+    loadProfiles(0);
+
+    function handleViewProfile() {
+        if (localStorage.getItem("token")) {
+            window.location.href = "/find-matches";
+        } else {
+            window.location.href = "/login";
+        }
+    }
+</script>
+</body></html>

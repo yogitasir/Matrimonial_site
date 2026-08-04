@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Creation | Eternal Ties</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #48000b;
+            --primary-deep: #5B0013;
+            --primary-light: #6b0d1a;
+            --primary-soft: rgba(72, 0, 11, 0.08);
+            --primary-glow: rgba(91, 0, 19, 0.18);
+            --secondary: #775a19;
+            --secondary-soft: #fed488;
+            --bg: #fff8f5;
+            --bg-warm: #f5ece7;
+            --surface: #ffffff;
+            --surface-muted: #fbf2ed;
+            --outline: #ddc0bf;
+            --outline-strong: #8a7171;
+            --text: #1e1b18;
+            --text-muted: #574241;
+            --text-soft: #8a7171;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --error: #ba1a1a;
+            --error-bg: #ffebee;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 24px rgba(72, 0, 11, 0.06);
+            --shadow-lg: 0 20px 60px rgba(72, 0, 11, 0.10);
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        /* ── Layout ── */
+        .page-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 24px 60px;
+        }
+
+        /* ── Top nav ── */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-icon {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .brand h1 {
+            font-family: 'Noto Serif', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+        .brand span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-soft);
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+        .nav-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px; font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            transition: var(--transition);
+        }
+        .nav-link:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary-deep);
+            transform: translateY(-1px);
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; top: 24px; right: 24px; z-index: 1000;
+            max-width: 380px; padding: 16px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px; font-weight: 500;
+            display: none; align-items: center; gap: 10px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.4s ease;
+        }
+        .toast.show { display: flex; }
+        .toast.success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+        .toast.error { background: var(--error-bg); color: var(--error); border-left: 4px solid var(--error); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* ── Hero header ── */
+        .hero {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 14px;
+            background: var(--secondary-soft);
+            color: var(--secondary);
+            border-radius: 999px;
+            font-size: 12px; font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .hero h2 {
+            font-family: 'Noto Serif', serif;
+            font-size: clamp(28px, 4vw, 38px);
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ── Main card ── */
+        .wizard-card {
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(221, 192, 191, 0.5);
+            overflow: hidden;
+        }
+
+        /* ── Stepper ── */
+        .stepper {
+            display: flex;
+            background: linear-gradient(180deg, var(--bg-warm) 0%, var(--surface) 100%);
+            border-bottom: 1px solid var(--outline);
+            padding: 28px 32px;
+            gap: 0;
+            overflow-x: auto;
+        }
+        .step-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 160px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+        .step-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: -8px; top: 50%;
+            width: 24px; height: 2px;
+            background: var(--outline);
+            transform: translateY(-50%);
+        }
+        .step-item.done:not(:last-child)::after { background: var(--primary-deep); }
+        .step-circle {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px;
+            border: 2px solid var(--outline);
+            color: var(--text-soft);
+            background: var(--surface);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .step-item.active .step-circle {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 16px var(--primary-glow);
+        }
+        .step-item.done .step-circle {
+            background: var(--primary-soft);
+            border-color: var(--primary-deep);
+            color: var(--primary);
+        }
+        .step-label strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+        .step-label span {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+        .step-item.active .step-label strong { color: var(--primary); }
+
+        /* ── Progress bar ── */
+        .progress-track {
+            height: 3px;
+            background: var(--outline);
+            margin: 0 32px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+
+        /* ── Form body ── */
+        .form-body { padding: 36px 40px 40px; }
+
+        .step-panel {
+            display: none;
+            animation: fadeUp 0.45s ease;
+        }
+        .step-panel.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 28px;
+        }
+        .section-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .section-title h3 {
+            font-family: 'Noto Serif', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .section-title p {
+            font-size: 13px;
+            color: var(--text-soft);
+            margin-top: 2px;
+        }
+
+        /* ── Grid & fields ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px 24px;
+        }
+        .full { grid-column: 1 / -1; }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+        .field label .req { color: var(--primary-light); }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--outline);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text);
+            background: var(--surface-muted);
+            transition: var(--transition);
+        }
+        .field input:hover, .field select:hover, .field textarea:hover {
+            border-color: var(--outline-strong);
+        }
+        .field input:focus, .field select:focus, .field textarea:focus {
+            outline: none;
+            border-color: var(--primary-deep);
+            background: var(--surface);
+            box-shadow: 0 0 0 4px var(--primary-soft);
+        }
+        .field input.invalid, .field select.invalid {
+            border-color: var(--error);
+            box-shadow: 0 0 0 4px rgba(186, 26, 26, 0.1);
+        }
+        .field textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+        .field-hint { font-size: 11px; color: var(--text-soft); }
+
+        /* ── Chip selectors ── */
+        .chip-group { display: flex; flex-wrap: wrap; gap: 10px; }
+        .chip {
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1.5px solid var(--outline);
+            background: var(--surface);
+            font-size: 14px; font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+        .chip:hover { border-color: var(--primary-deep); color: var(--primary); }
+        .chip.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        /* ── Photo upload zone ── */
+        .photo-zone {
+            border: 2px dashed var(--outline);
+            border-radius: var(--radius);
+            padding: 32px;
+            text-align: center;
+            background: var(--surface-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-zone:hover, .photo-zone.dragover {
+            border-color: var(--primary-deep);
+            background: var(--primary-soft);
+        }
+        .photo-zone input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer;
+        }
+        .photo-zone-icon {
+            width: 64px; height: 64px;
+            margin: 0 auto 14px;
+            background: var(--surface);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+        .photo-zone h4 { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .photo-zone p { font-size: 13px; color: var(--text-soft); }
+        .photo-preview-wrap {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .photo-preview-wrap.visible { display: flex; }
+        .photo-preview-wrap img {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--surface);
+            box-shadow: 0 8px 30px var(--primary-glow);
+        }
+        .photo-change-btn {
+            font-size: 13px; font-weight: 600;
+            color: var(--primary);
+            background: none; border: none;
+            cursor: pointer; text-decoration: underline;
+        }
+
+        /* ── File upload cards ── */
+        .file-card {
+            border: 1.5px solid var(--outline);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+            background: var(--surface-muted);
+            transition: var(--transition);
+        }
+        .file-card:hover { border-color: var(--primary-deep); }
+        .file-card-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .file-card-header .material-symbols-outlined { color: var(--primary); }
+        .file-card-header span { font-size: 14px; font-weight: 600; color: var(--text); }
+        .file-card input[type="file"] {
+            width: 100%;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .file-name {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 500;
+            display: none;
+        }
+        .file-name.show { display: block; }
+
+        /* ── Summary (step 4) ── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .summary-item {
+            background: var(--surface-muted);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid var(--outline);
+        }
+        .summary-item label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-soft);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .summary-item span {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ── Footer nav ── */
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 40px;
+            background: var(--surface-muted);
+            border-top: 1px solid var(--outline);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .step-indicator-text {
+            font-size: 13px;
+            color: var(--text-soft);
+            font-weight: 500;
+        }
+        .step-indicator-text strong { color: var(--primary); }
+        .footer-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1.5px solid var(--outline);
+        }
+        .btn-ghost:hover { background: var(--primary-soft); border-color: var(--primary-deep); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: #fff;
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px var(--primary-glow);
+        }
+        .btn-danger {
+            background: transparent;
+            color: var(--error);
+            border: 1.5px solid rgba(186, 26, 26, 0.3);
+        }
+        .btn-danger:hover { background: var(--error-bg); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* ── Loading overlay ── */
+        .loading-overlay {
+            position: fixed; inset: 0;
+            background: rgba(255, 248, 245, 0.85);
+            backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center;
+            z-index: 999;
+        }
+        .loading-overlay.show { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 3px solid var(--outline);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .page-wrap { padding: 16px 16px 48px; }
+            .form-body { padding: 24px 20px; }
+            .form-footer { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full { grid-column: 1; }
+            .stepper { padding: 20px 16px; }
+            .step-label { display: none; }
+            .step-item { min-width: auto; justify-content: center; }
+            .footer-actions { width: 100%; }
+            .footer-actions .btn { flex: 1; justify-content: center; }
+            .toast { left: 16px; right: 16px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+</div>
+
+<div class="toast" id="toast">
+    <span class="material-symbols-outlined" id="toast-icon">check_circle</span>
+    <span id="toast-text"></span>
+</div>
+
+<div class="page-wrap">
+
+    <!-- Top navigation -->
+    <nav class="top-nav">
+        <div class="brand">
+            <div class="brand-icon">
+                <span class="material-symbols-outlined">favorite</span>
+            </div>
+            <div>
+                <h1>Eternal Ties</h1>
+                <span>Profile Creation</span>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">
+                <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+                Dashboard
+            </a>
+            <a href="/profiles" class="nav-link">
+                <span class="material-symbols-outlined" style="font-size:18px">person</span>
+                My Profile
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-badge">
+            <span class="material-symbols-outlined" style="font-size:14px">verified</span>
+            Secure &amp; Private
+        </div>
+        <h2 id="form-title">Create Your Matrimonial Profile</h2>
+        <p id="form-subtitle">Complete each step carefully — a detailed profile helps you find meaningful, compatible matches.</p>
+    </div>
+
+    <!-- Wizard -->
+    <div class="wizard-card">
+        <!-- Stepper -->
+        <div class="stepper" id="stepper">
+            <div class="step-item active" data-step="1" onclick="goToStep(1)">
+                <div class="step-circle">1</div>
+                <div class="step-label">
+                    <strong>Personal</strong>
+                    <span>Basic details</span>
+                </div>
+            </div>
+            <div class="step-item" data-step="2" onclick="goToStep(2)">
+                <div class="step-circle">2</div>
+                <div class="step-label">
+                    <strong>Address</strong>
+                    <span>Location info</span>
+                </div>
+            </div>
+            <div class="step-item" data-step="3" onclick="goToStep(3)">
+                <div class="step-circle">3</div>
+                <div class="step-label">
+                    <strong>Documents</strong>
+                    <span>Photo &amp; IDs</span>
+                </div>
+            </div>
+            <div class="step-item" data-step="4" onclick="goToStep(4)">
+                <div class="step-circle">4</div>
+                <div class="step-label">
+                    <strong>Family &amp; Education</strong>
+                    <span>Background details</span>
+                </div>
+            </div>
+            <div class="step-item" data-step="5" onclick="goToStep(5)">
+                <div class="step-circle">5</div>
+                <div class="step-label">
+                    <strong>Horoscope</strong>
+                    <span>Astrological details</span>
+                </div>
+            </div>
+            <div class="step-item" data-step="6" onclick="goToStep(6)">
+                <div class="step-circle">6</div>
+                <div class="step-label">
+                    <strong>Review</strong>
+                    <span>Confirm &amp; save</span>
+                </div>
+            </div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill" style="width:25%"></div>
+        </div>
+
+        <form id="profile-form" enctype="multipart/form-data">
+            <input type="hidden" id="profile-id" name="id" th:value="${editId}">
+            <input type="hidden" id="gender" name="gender">
+            <input type="hidden" id="bloodGroup" name="bloodGroup">
+            <input type="hidden" id="lens" name="lens">
+            <input type="hidden" id="spectacles" name="spectacles">
+
+            <div class="form-body">
+
+                <!-- STEP 1: Personal -->
+                <div class="step-panel active" data-panel="1">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">person</span></div>
+                        <div>
+                            <h3>Personal Details</h3>
+                            <p>Tell us about yourself</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>First Name <span class="req">*</span></label>
+                            <input type="text" id="fname" name="fname" placeholder="e.g. Rahul" required>
+                        </div>
+                        <div class="field">
+                            <label>Middle Name</label>
+                            <input type="text" id="mname" name="mname" placeholder="Optional">
+                        </div>
+                        <div class="field">
+                            <label>Last Name <span class="req">*</span></label>
+                            <input type="text" id="lname" name="lname" placeholder="e.g. Sharma" required>
+                        </div>
+                        <div class="field">
+                            <label>Date of Birth <span class="req">*</span></label>
+                            <input type="date" id="dob" name="dob" required>
+                        </div>
+                        <div class="field full">
+                            <label>Gender <span class="req">*</span></label>
+                            <div class="chip-group" id="gender-chips">
+                                <div class="chip" data-value="Male">Male</div>
+                                <div class="chip" data-value="Female">Female</div>
+                                <div class="chip" data-value="Other">Other</div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Mobile Number</label>
+                            <input type="text" id="mobile" name="mobile" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}">
+                            <span class="field-hint">Used for verification only</span>
+                        </div>
+                        <div class="field">
+                            <label>Caste <span class="req">*</span></label>
+                            <input type="text" id="caste" name="caste" placeholder="Enter caste" required>
+                        </div>
+                        <div class="field full">
+                            <label>Blood Group</label>
+                            <div class="chip-group" id="blood-chips">
+                                <div class="chip" data-value="A+">A+</div>
+                                <div class="chip" data-value="A-">A−</div>
+                                <div class="chip" data-value="B+">B+</div>
+                                <div class="chip" data-value="B-">B−</div>
+                                <div class="chip" data-value="AB+">AB+</div>
+                                <div class="chip" data-value="AB-">AB−</div>
+                                <div class="chip" data-value="O+">O+</div>
+                                <div class="chip" data-value="O-">O−</div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Height (cm)</label>
+                            <input type="number" id="height" name="height" placeholder="170" min="100" max="250">
+                        </div>
+                        <div class="field">
+                            <label>Weight (kg)</label>
+                            <input type="number" id="weight" name="weight" placeholder="65" min="30" max="200">
+                        </div>
+                        <div class="field">
+                            <label>Complexion</label>
+                            <input type="text" id="complexion" name="complexion" placeholder="Fair, Wheatish, etc.">
+                        </div>
+                        <div class="field">
+                            <label>Disability</label>
+                            <input type="text" id="disability" name="disability" placeholder="None / specify">
+                        </div>
+                        <div class="field">
+                            <label>Wears Lens?</label>
+                            <div class="chip-group" id="lens-chips">
+                                <div class="chip" data-value="true">Yes</div>
+                                <div class="chip" data-value="false">No</div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Wears Spectacles?</label>
+                            <div class="chip-group" id="spectacles-chips">
+                                <div class="chip" data-value="true">Yes</div>
+                                <div class="chip" data-value="false">No</div>
+                            </div>
+                        </div>
+                        <div class="field full">
+                            <label>About Your Personality</label>
+                            <textarea id="personality" name="personality" placeholder="Describe your values, interests, and what makes you unique…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Address -->
+                <div class="step-panel" data-panel="2">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">location_on</span></div>
+                        <div>
+                            <h3>Address Details</h3>
+                            <p>Where do you currently reside?</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field full">
+                            <label>Address Line 1 <span class="req">*</span></label>
+                            <input type="text" id="addressLine1" name="addressLine1" placeholder="House / Flat No., Street" required>
+                        </div>
+                        <div class="field full">
+                            <label>Address Line 2</label>
+                            <input type="text" id="addressLine2" name="addressLine2" placeholder="Area, Locality">
+                        </div>
+                        <div class="field">
+                            <label>Landmark</label>
+                            <input type="text" id="landmark" name="landmark" placeholder="Near famous place">
+                        </div>
+                        <div class="field">
+                            <label>Pincode</label>
+                            <input type="text" id="pincode" name="pincode" placeholder="6 digits" maxlength="6" pattern="[0-9]{6}">
+                        </div>
+                        <div class="field">
+                            <label>City <span class="req">*</span></label>
+                            <input type="text" id="city" name="city" placeholder="City" required>
+                        </div>
+                        <div class="field">
+                            <label>District <span class="req">*</span></label>
+                            <input type="text" id="district" name="district" placeholder="District" required>
+                        </div>
+                        <div class="field">
+                            <label>State <span class="req">*</span></label>
+                            <input type="text" id="state" name="state" placeholder="State" required>
+                        </div>
+                        <div class="field">
+                            <label>Country <span class="req">*</span></label>
+                            <input type="text" id="country" name="country" placeholder="Country" value="India" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Documents -->
+                <div class="step-panel" data-panel="3">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">badge</span></div>
+                        <div>
+                            <h3>Photo &amp; Documents</h3>
+                            <p>Build trust with verified information</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field full">
+                            <label>Profile Photo</label>
+                            <div class="photo-zone" id="photo-zone">
+                                <input type="file" id="photoFile" name="photoFile" accept="image/*">
+                                <div id="photo-upload-ui">
+                                    <div class="photo-zone-icon">
+                                        <span class="material-symbols-outlined" style="font-size:28px">add_a_photo</span>
+                                    </div>
+                                    <h4>Upload your best portrait</h4>
+                                    <p>Drag &amp; drop or click to browse · JPG, PNG up to 20 MB</p>
+                                </div>
+                                <div class="photo-preview-wrap" id="photo-preview-wrap">
+                                    <img id="photo-preview" alt="Profile preview">
+                                    <button type="button" class="photo-change-btn" onclick="document.getElementById('photoFile').click()">Change photo</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Aadhaar Number</label>
+                            <input type="text" id="aadhaarNumber" name="aadhaarNumber" placeholder="12-digit number" maxlength="12" pattern="[0-9]{12}">
+                        </div>
+                        <div class="field">
+                            <label>PAN Number</label>
+                            <input type="text" id="panNumber" name="panNumber" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase">
+                        </div>
+                        <div class="field">
+                            <div class="file-card">
+                                <div class="file-card-header">
+                                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                                    <span>Aadhaar PDF</span>
+                                </div>
+                                <input type="file" id="aadhaarFile" name="aadhaarFile" accept="application/pdf">
+                                <div class="file-name" id="aadhaar-file-name"></div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="file-card">
+                                <div class="file-card-header">
+                                    <span class="material-symbols-outlined">picture_as_pdf</span>
+                                    <span>PAN PDF</span>
+                                </div>
+                                <input type="file" id="panFile" name="panFile" accept="application/pdf">
+                                <div class="file-name" id="pan-file-name"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Family & Education -->
+                <div class="step-panel" data-panel="4">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">family_restroom</span></div>
+                        <div>
+                            <h3>Family &amp; Education</h3>
+                            <p>Share your family background and academic details</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="section-title full" style="margin-bottom: 12px;">
+                            <div class="section-icon"><span class="material-symbols-outlined">people</span></div>
+                            <div>
+                                <h3 style="font-size: 18px;">Family Details</h3>
+                                <p>Tell us about your family background</p>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Father's Name</label>
+                            <input type="text" id="fatherName" name="fatherName" placeholder="Father's name">
+                        </div>
+                        <div class="field">
+                            <label>Mother's Name</label>
+                            <input type="text" id="motherName" name="motherName" placeholder="Mother's name">
+                        </div>
+                        <div class="field">
+                            <label>Father's Occupation</label>
+                            <input type="text" id="fatherOccupation" name="fatherOccupation" placeholder="Occupation">
+                        </div>
+                        <div class="field">
+                            <label>Mother's Occupation</label>
+                            <input type="text" id="motherOccupation" name="motherOccupation" placeholder="Occupation">
+                        </div>
+                        <div class="field">
+                            <label>Family Type</label>
+                            <input type="text" id="familyType" name="familyType" placeholder="Joint / Nuclear">
+                        </div>
+                        <div class="field">
+                            <label>Family Values</label>
+                            <input type="text" id="familyValues" name="familyValues" placeholder="Traditional / Modern">
+                        </div>
+                        <div class="field">
+                            <label>Family Location</label>
+                            <input type="text" id="familyLocation" name="familyLocation" placeholder="City / State">
+                        </div>
+                        <div class="field">
+                            <label>Family Status</label>
+                            <input type="text" id="familyStatus" name="familyStatus" placeholder="Business / Service / Retired">
+                        </div>
+                        <div class="field full">
+                            <label>Siblings Details</label>
+                            <textarea id="siblingDetails" name="siblingDetails" placeholder="Briefly mention your siblings and their details"></textarea>
+                        </div>
+                        <div class="field full">
+                            <label>Family Contact / Notes</label>
+                            <textarea id="familyContact" name="familyContact" placeholder="Any additional family note you would like to share"></textarea>
+                        </div>
+
+                        <div class="section-title full" style="margin-top: 8px; margin-bottom: 12px;">
+                            <div class="section-icon"><span class="material-symbols-outlined">school</span></div>
+                            <div>
+                                <h3 style="font-size: 18px;">Education Details</h3>
+                                <p>Share your education and professional background</p>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Highest Education</label>
+                            <input type="text" id="highestEducation" name="highestEducation" placeholder="MBA / B.Tech / M.Sc">
+                        </div>
+                        <div class="field">
+                            <label>Institution</label>
+                            <input type="text" id="institution" name="institution" placeholder="College / University">
+                        </div>
+                        <div class="field">
+                            <label>Field of Study</label>
+                            <input type="text" id="fieldOfStudy" name="fieldOfStudy" placeholder="Computer Science / Finance">
+                        </div>
+                        <div class="field">
+                            <label>Graduation Year</label>
+                            <input type="text" id="graduationYear" name="graduationYear" placeholder="2020">
+                        </div>
+                        <div class="field">
+                            <label>Occupation</label>
+                            <input type="text" id="occupation" name="occupation" placeholder="Software Engineer">
+                        </div>
+                        <div class="field">
+                            <label>Company Name</label>
+                            <input type="text" id="companyName" name="companyName" placeholder="Company">
+                        </div>
+                        <div class="field">
+                            <label>Annual Income</label>
+                            <input type="text" id="annualIncome" name="annualIncome" placeholder="e.g. 12 LPA">
+                        </div>
+                        <div class="field full">
+                            <label>Skills</label>
+                            <textarea id="skills" name="skills" placeholder="List your professional skills or interests"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Horoscope -->
+                <div class="step-panel" data-panel="5">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">stars</span></div>
+                        <div>
+                            <h3>Horoscope Details</h3>
+                            <p>Share your astrological and kundli information</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Horoscope Available</label>
+                            <select id="horoscopeAvailable" name="horoscopeAvailable" onchange="toggleHoroscopeDetails()">
+                                <option value="">-- Select --</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div id="horoscopeDetailsContainer" style="display:none;">
+                            <div class="field">
+                                <label>Horoscope Matching Preference</label>
+                                <select id="horoscopeMatchingPreference" name="horoscopeMatchingPreference">
+                                    <option value="">-- Select --</option>
+                                    <option value="Required">Required</option>
+                                    <option value="Preferred">Preferred</option>
+                                    <option value="Doesn't Matter">Doesn't Matter</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Date of Birth</label>
+                                <input type="date" id="horoscopeDob" name="dateOfBirth" placeholder="DD/MM/YYYY">
+                            </div>
+                            <div class="field">
+                                <label>Birth Time Known</label>
+                                <select id="birthTimeKnown" name="birthTimeKnown" onchange="toggleTimeOfBirth()">
+                                    <option value="">-- Select --</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="field" id="timeOfBirthField" style="display:none;">
+                                <label>Time of Birth</label>
+                                <input type="time" id="timeOfBirth" name="timeOfBirth" placeholder="HH:MM">
+                            </div>
+                            <div class="field full">
+                                <label>Place of Birth</label>
+                                <input type="text" id="placeOfBirth" name="placeOfBirth" placeholder="City, State, Country">
+                            </div>
+                            <div class="field">
+                                <label>Manglik Status</label>
+                                <select id="manglikStatus" name="manglikStatus">
+                                    <option value="">-- Select --</option>
+                                    <option value="Manglik">Manglik</option>
+                                    <option value="Non-Manglik">Non-Manglik</option>
+                                    <option value="Don't Know">Don't Know</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Moon Sign (Rashi)</label>
+                                <select id="moonSign" name="moonSign">
+                                    <option value="">-- Select --</option>
+                                    <option value="Mesh">Mesh (Aries)</option>
+                                    <option value="Vrishabh">Vrishabh (Taurus)</option>
+                                    <option value="Mithun">Mithun (Gemini)</option>
+                                    <option value="Karka">Karka (Cancer)</option>
+                                    <option value="Simha">Simha (Leo)</option>
+                                    <option value="Kanya">Kanya (Virgo)</option>
+                                    <option value="Tula">Tula (Libra)</option>
+                                    <option value="Vrichik">Vrichik (Scorpio)</option>
+                                    <option value="Dhanu">Dhanu (Sagittarius)</option>
+                                    <option value="Makar">Makar (Capricorn)</option>
+                                    <option value="Kumbh">Kumbh (Aquarius)</option>
+                                    <option value="Meen">Meen (Pisces)</option>
+                                </select>
+                            </div>
+                            <div class="field full">
+                                <label>Upload Kundli (Optional)</label>
+                                <div class="file-card">
+                                    <div class="file-card-header">
+                                        <span class="material-symbols-outlined">picture_as_pdf</span>
+                                        <span>Kundli File</span>
+                                    </div>
+                                    <input type="file" id="kundliFile" name="kundliFile" accept=".pdf,.jpg,.jpeg,.png">
+                                    <div class="file-name" id="kundli-file-name"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 6: Review -->
+                <div class="step-panel" data-panel="6">
+                    <div class="section-title">
+                        <div class="section-icon"><span class="material-symbols-outlined">fact_check</span></div>
+                        <div>
+                            <h3>Review Your Profile</h3>
+                            <p>Please verify all details before submitting</p>
+                        </div>
+                    </div>
+                    <div class="summary-grid" id="summary-grid"></div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="form-footer">
+                <span class="step-indicator-text">Step <strong id="current-step-num">1</strong> of <strong>6</strong></span>
+                <div class="footer-actions">
+                    <button type="button" class="btn btn-danger" id="delete-btn" style="display:none;">
+                        <span class="material-symbols-outlined" style="font-size:18px">delete</span>
+                        Delete
+                    </button>
+                    <button type="button" class="btn btn-ghost" id="prev-btn" style="display:none;" onclick="prevStep()">
+                        <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span>
+                        Back
+                    </button>
+                    <button type="button" class="btn btn-primary" id="next-btn" onclick="nextStep()">
+                        Continue
+                        <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submit-btn" style="display:none;">
+                        <span class="material-symbols-outlined" style="font-size:18px">save</span>
+                        Save Profile
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    /* ── Auth guard ── */
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/login";
+
+    const TOTAL_STEPS = 6;
+    let currentStep = 1;
+    let currentProfileId = null;
+    let currentFamilyId = null;
+    let currentEducationId = null;
+    let currentHoroscopeId = null;
+
+    const form = document.getElementById("profile-form");
+    const authHeaders = () => ({ "Authorization": "Bearer " + token });
+
+    /* ── Chip selectors ── */
+    function initChips(groupId, hiddenId) {
+        const group = document.getElementById(groupId);
+        const hidden = document.getElementById(hiddenId);
+        group.querySelectorAll(".chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                group.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
+                chip.classList.add("selected");
+                hidden.value = chip.dataset.value;
+            });
+        });
+    }
+    initChips("gender-chips", "gender");
+    initChips("blood-chips", "bloodGroup");
+    initChips("lens-chips", "lens");
+    initChips("spectacles-chips", "spectacles");
+
+    function setChip(groupId, hiddenId, value) {
+        if (value === null || value === undefined || value === "") return;
+        const strVal = String(value);
+        document.getElementById(hiddenId).value = strVal;
+        document.getElementById(groupId).querySelectorAll(".chip").forEach(c => {
+            c.classList.toggle("selected", c.dataset.value === strVal);
+        });
+    }
+
+    /* ── Step navigation ── */
+    function updateStepUI() {
+        document.querySelectorAll(".step-panel").forEach(p =>
+            p.classList.toggle("active", Number(p.dataset.panel) === currentStep));
+        document.querySelectorAll(".step-item").forEach(s => {
+            const n = Number(s.dataset.step);
+            s.classList.toggle("active", n === currentStep);
+            s.classList.toggle("done", n < currentStep);
+            const circle = s.querySelector(".step-circle");
+            circle.innerHTML = n < currentStep
+                ? '<span class="material-symbols-outlined" style="font-size:20px">check</span>'
+                : n;
+        });
+        document.getElementById("progress-fill").style.width = (currentStep / TOTAL_STEPS * 100) + "%";
+        document.getElementById("current-step-num").textContent = currentStep;
+        document.getElementById("prev-btn").style.display = currentStep > 1 ? "inline-flex" : "none";
+        document.getElementById("next-btn").style.display = currentStep < TOTAL_STEPS ? "inline-flex" : "none";
+        document.getElementById("submit-btn").style.display = currentStep === TOTAL_STEPS ? "inline-flex" : "none";
+        if (currentStep === TOTAL_STEPS) buildSummary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function validateStep(step) {
+        const panel = document.querySelector(`.step-panel[data-panel="${step}"]`);
+        const required = panel.querySelectorAll("[required]");
+        let valid = true;
+        required.forEach(el => {
+            el.classList.toggle("invalid", !el.value.trim());
+            if (!el.value.trim()) valid = false;
+        });
+        if (step === 1 && !document.getElementById("gender").value) {
+            showToast("Please select your gender.", "error");
+            valid = false;
+        }
+        if (!valid && step !== 1) showToast("Please fill all required fields.", "error");
+        return valid;
+    }
+
+    function nextStep() {
+        if (!validateStep(currentStep)) return;
+        if (currentStep < TOTAL_STEPS) { currentStep++; updateStepUI(); }
+    }
+    function prevStep() {
+        if (currentStep > 1) { currentStep--; updateStepUI(); }
+    }
+    function goToStep(n) {
+        if (n < currentStep || validateStep(currentStep)) {
+            currentStep = n;
+            updateStepUI();
+        }
+    }
+
+    /* ── Summary builder ── */
+    function buildSummary() {
+        const fields = [
+            // Profile Details
+            ["Full Name", ["fname", "mname", "lname"].map(id => document.getElementById(id).value).filter(Boolean).join(" ")],
+            ["Gender", document.getElementById("gender").value],
+            ["Date of Birth", document.getElementById("dob").value],
+            ["Mobile", document.getElementById("mobile").value],
+            ["Caste", document.getElementById("caste").value],
+            ["Blood Group", document.getElementById("bloodGroup").value],
+            ["Height", document.getElementById("height").value ? document.getElementById("height").value + " cm" : ""],
+            ["Weight", document.getElementById("weight").value ? document.getElementById("weight").value + " kg" : ""],
+            ["City", document.getElementById("city").value],
+            ["State", document.getElementById("state").value],
+            ["Country", document.getElementById("country").value],
+            ["Pincode", document.getElementById("pincode").value],
+            ["Aadhaar", document.getElementById("aadhaarNumber").value],
+            ["PAN", document.getElementById("panNumber").value],
+            // Family Details
+            ["Father's Name", document.getElementById("fatherName").value],
+            ["Mother's Name", document.getElementById("motherName").value],
+            ["Family Type", document.getElementById("familyType").value],
+            // Education Details
+            ["Highest Education", document.getElementById("highestEducation").value],
+            ["Institution", document.getElementById("institution").value],
+            ["Field of Study", document.getElementById("fieldOfStudy").value],
+            ["Occupation", document.getElementById("occupation").value],
+            // Horoscope Details
+            ["Horoscope Available", document.getElementById("horoscopeAvailable").value],
+            ["Date of Birth (Horoscope)", document.getElementById("horoscopeDob").value],
+            ["Place of Birth", document.getElementById("placeOfBirth").value],
+            ["Manglik Status", document.getElementById("manglikStatus").value],
+            ["Moon Sign", document.getElementById("moonSign").value],
+            ["Horoscope Matching", document.getElementById("horoscopeMatchingPreference").value],
+        ];
+        document.getElementById("summary-grid").innerHTML = fields
+            .filter(([, v]) => v)
+            .map(([l, v]) => `<div class="summary-item"><label>${l}</label><span>${v}</span></div>`)
+            .join("");
+    }
+
+    /* ── Photo upload ── */
+    const photoZone = document.getElementById("photo-zone");
+    const photoInput = document.getElementById("photoFile");
+    const photoUploadUi = document.getElementById("photo-upload-ui");
+    const photoPreviewWrap = document.getElementById("photo-preview-wrap");
+    const photoPreview = document.getElementById("photo-preview");
+
+    function showPhotoPreview(src) {
+        photoPreview.src = src;
+        photoUploadUi.style.display = "none";
+        photoPreviewWrap.classList.add("visible");
+    }
+
+    photoInput.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (file && validateFileSize(file)) {
+            showPhotoPreview(URL.createObjectURL(file));
+        } else if (file) {
+            photoInput.value = "";
+        }
+    });
+    photoZone.addEventListener("dragover", e => { e.preventDefault(); photoZone.classList.add("dragover"); });
+    photoZone.addEventListener("dragleave", () => photoZone.classList.remove("dragover"));
+    photoZone.addEventListener("drop", e => {
+        e.preventDefault();
+        photoZone.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/") && validateFileSize(file)) {
+            photoInput.files = e.dataTransfer.files;
+            showPhotoPreview(URL.createObjectURL(file));
+        }
+    });
+
+    /* ── File size validation (max 10MB per file) ── */
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+    function validateFileSize(file, maxSize = MAX_FILE_SIZE) {
+        if (file.size > maxSize) {
+            const sizeMB = (maxSize / (1024 * 1024)).toFixed(0);
+            showToast(`File size exceeds ${sizeMB}MB limit. Please choose a smaller file.`, "error");
+            return false;
+        }
+        return true;
+    }
+
+    /* ── File name display ── */
+    function bindFileLabel(inputId, labelId) {
+        document.getElementById(inputId).addEventListener("change", function () {
+            const el = document.getElementById(labelId);
+            if (this.files[0]) {
+                if (!validateFileSize(this.files[0])) {
+                    this.value = "";
+                    el.textContent = "";
+                    el.classList.remove("show");
+                    return;
+                }
+                el.textContent = "✓ " + this.files[0].name;
+                el.classList.add("show");
+            }
+        });
+    }
+    bindFileLabel("aadhaarFile", "aadhaar-file-name");
+    bindFileLabel("panFile", "pan-file-name");
+    bindFileLabel("kundliFile", "kundli-file-name");
+
+    function toggleTimeOfBirth() {
+        const timeField = document.getElementById("timeOfBirthField");
+        const birthTimeKnown = document.getElementById("birthTimeKnown").value;
+        timeField.style.display = birthTimeKnown === "Yes" ? "flex" : "none";
+    }
+
+    function toggleHoroscopeDetails() {
+        const container = document.getElementById("horoscopeDetailsContainer");
+        const horoscopeAvailable = document.getElementById("horoscopeAvailable").value;
+        container.style.display = horoscopeAvailable === "Yes" ? "block" : "none";
+        
+        // Clear fields when horoscope is not available
+        if (horoscopeAvailable !== "Yes") {
+            document.getElementById("horoscopeDob").value = "";
+            document.getElementById("birthTimeKnown").value = "";
+            document.getElementById("timeOfBirth").value = "";
+            document.getElementById("placeOfBirth").value = "";
+            document.getElementById("manglikStatus").value = "";
+            document.getElementById("moonSign").value = "";
+            document.getElementById("horoscopeMatchingPreference").value = "";
+            document.getElementById("kundliFile").value = "";
+            document.getElementById("kundli-file-name").textContent = "";
+            document.getElementById("kundli-file-name").classList.remove("show");
+            document.getElementById("timeOfBirthField").style.display = "none";
+        }
+    }
+
+    // Set max date to today for horoscope date of birth and initialize horoscope details visibility
+    document.addEventListener("DOMContentLoaded", function() {
+        const dobInput = document.getElementById("horoscopeDob");
+        if (dobInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dobInput.max = today;
+            dobInput.addEventListener("change", function() {
+                if (this.value && this.value > today) {
+                    showToast("Date of birth cannot be in the future.", "error");
+                    this.value = "";
+                }
+            });
+        }
+        
+        // Initialize horoscope details container as hidden
+        const container = document.getElementById("horoscopeDetailsContainer");
+        if (container) {
+            container.style.display = "none";
+        }
+    });
+
+    /* ── Toast ── */
+    function showToast(msg, type) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toast-text").textContent = msg;
+        document.getElementById("toast-icon").textContent = type === "success" ? "check_circle" : "error";
+        toast.className = "toast show " + type;
+        setTimeout(() => toast.classList.remove("show"), 4000);
+    }
+
+    /* ── Load & fill profile ── */
+    function fillForm(profile) {
+        currentProfileId = profile.id;
+        document.getElementById("profile-id").value = profile.id;
+        ["fname","mname","lname","dob","mobile","caste","complexion","height","weight",
+         "disability","personality","addressLine1","addressLine2","landmark","city",
+         "district","state","country","pincode","aadhaarNumber","panNumber"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = profile[id] || "";
+        });
+        setChip("gender-chips", "gender", profile.gender);
+        setChip("blood-chips", "bloodGroup", profile.bloodGroup);
+        setChip("lens-chips", "lens", profile.lens);
+        setChip("spectacles-chips", "spectacles", profile.spectacles);
+        if (profile.id) showPhotoPreview("/profile/photo/" + profile.id + "?t=" + Date.now());
+
+        document.getElementById("form-title").textContent = "Edit Your Profile";
+        document.getElementById("form-subtitle").textContent = "Update your details to keep your profile fresh and accurate.";
+        document.getElementById("submit-btn").innerHTML =
+            '<span class="material-symbols-outlined" style="font-size:18px">save</span> Update Profile';
+        document.getElementById("delete-btn").style.display = "inline-flex";
+    }
+
+    /* ── Load related details (family, education, horoscope) ── */
+    async function loadRelatedDetails() {
+        try {
+            // Load family details
+            const familyRes = await fetch("/api/family", { headers: authHeaders() });
+            if (familyRes.ok) {
+                const familyList = await familyRes.json();
+                const family = familyList[0] || {};
+                currentFamilyId = family.id || null;
+                ["fatherName","motherName","fatherOccupation","motherOccupation","familyType","familyValues","familyLocation","familyStatus","siblingDetails","familyContact"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = family[id] || "";
+                });
+            }
+
+            // Load education details
+            const educationRes = await fetch("/api/education", { headers: authHeaders() });
+            if (educationRes.ok) {
+                const educationList = await educationRes.json();
+                const education = educationList[0] || {};
+                currentEducationId = education.id || null;
+                ["highestEducation","institution","fieldOfStudy","graduationYear","occupation","companyName","annualIncome","skills"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = education[id] || "";
+                });
+            }
+
+            // Load horoscope details
+            const horoscopeRes = await fetch("/api/horoscope", { headers: authHeaders() });
+            if (horoscopeRes.ok) {
+                const horoscopeList = await horoscopeRes.json();
+                const horoscope = horoscopeList[0] || {};
+                if (horoscope.id) {
+                    currentHoroscopeId = horoscope.id;
+                    document.getElementById("horoscopeAvailable").value = horoscope.horoscopeAvailable || "";
+                    document.getElementById("horoscopeDob").value = horoscope.dateOfBirth || "";
+                    document.getElementById("birthTimeKnown").value = horoscope.birthTimeKnown || "";
+                    document.getElementById("timeOfBirth").value = horoscope.timeOfBirth || "";
+                    document.getElementById("placeOfBirth").value = horoscope.placeOfBirth || "";
+                    document.getElementById("manglikStatus").value = horoscope.manglikStatus || "";
+                    document.getElementById("moonSign").value = horoscope.moonSign || "";
+                    document.getElementById("horoscopeMatchingPreference").value = horoscope.horoscopeMatchingPreference || "";
+                    toggleHoroscopeDetails();
+                    toggleTimeOfBirth();
+                }
+            }
+        } catch (e) {
+            console.error("Could not load related details", e);
+        }
+    }
+
+    /* ── Save related details (family, education, horoscope) ── */
+    async function saveRelatedDetails() {
+        const familyPayload = {
+            fatherName: document.getElementById("fatherName").value || null,
+            motherName: document.getElementById("motherName").value || null,
+            fatherOccupation: document.getElementById("fatherOccupation").value || null,
+            motherOccupation: document.getElementById("motherOccupation").value || null,
+            familyType: document.getElementById("familyType").value || null,
+            familyValues: document.getElementById("familyValues").value || null,
+            familyLocation: document.getElementById("familyLocation").value || null,
+            familyStatus: document.getElementById("familyStatus").value || null,
+            siblingDetails: document.getElementById("siblingDetails").value || null,
+            familyContact: document.getElementById("familyContact").value || null
+        };
+        const educationPayload = {
+            highestEducation: document.getElementById("highestEducation").value || null,
+            institution: document.getElementById("institution").value || null,
+            fieldOfStudy: document.getElementById("fieldOfStudy").value || null,
+            graduationYear: document.getElementById("graduationYear").value || null,
+            occupation: document.getElementById("occupation").value || null,
+            companyName: document.getElementById("companyName").value || null,
+            annualIncome: document.getElementById("annualIncome").value || null,
+            skills: document.getElementById("skills").value || null
+        };
+
+        const horoscopeFormData = new FormData();
+        horoscopeFormData.append("horoscopeAvailable", document.getElementById("horoscopeAvailable").value || "");
+        horoscopeFormData.append("dateOfBirth", document.getElementById("horoscopeDob").value || "");
+        horoscopeFormData.append("birthTimeKnown", document.getElementById("birthTimeKnown").value || "");
+        horoscopeFormData.append("timeOfBirth", document.getElementById("timeOfBirth").value || "");
+        horoscopeFormData.append("placeOfBirth", document.getElementById("placeOfBirth").value || "");
+        horoscopeFormData.append("manglikStatus", document.getElementById("manglikStatus").value || "");
+        horoscopeFormData.append("moonSign", document.getElementById("moonSign").value || "");
+        horoscopeFormData.append("horoscopeMatchingPreference", document.getElementById("horoscopeMatchingPreference").value || "");
+        const kundliFile = document.getElementById("kundliFile");
+        if (kundliFile.files[0]) {
+            horoscopeFormData.append("kundliFile", kundliFile.files[0]);
+        }
+
+        const familyRes = await fetch(currentFamilyId ? "/api/family/" + currentFamilyId : "/api/family", {
+            method: currentFamilyId ? "PUT" : "POST",
+            headers: { ...authHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify(familyPayload)
+        });
+        if (familyRes.ok) {
+            const savedFamily = await familyRes.json().catch(() => ({}));
+            if (savedFamily.id) currentFamilyId = savedFamily.id;
+        } else if (familyRes.status !== 401 && familyRes.status !== 403) {
+            const familyErr = await familyRes.json().catch(() => ({}));
+            throw new Error(familyErr.message || "Could not save family details");
+        }
+
+        const educationRes = await fetch(currentEducationId ? "/api/education/" + currentEducationId : "/api/education", {
+            method: currentEducationId ? "PUT" : "POST",
+            headers: { ...authHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify(educationPayload)
+        });
+        if (educationRes.ok) {
+            const savedEducation = await educationRes.json().catch(() => ({}));
+            if (savedEducation.id) currentEducationId = savedEducation.id;
+        } else if (educationRes.status !== 401 && educationRes.status !== 403) {
+            const educationErr = await educationRes.json().catch(() => ({}));
+            throw new Error(educationErr.message || "Could not save education details");
+        }
+
+        const horoscopeRes = await fetch(currentHoroscopeId ? "/api/horoscope/" + currentHoroscopeId : "/api/horoscope", {
+            method: currentHoroscopeId ? "PUT" : "POST",
+            headers: authHeaders(),
+            body: horoscopeFormData
+        });
+        if (horoscopeRes.ok) {
+            const savedHoroscope = await horoscopeRes.json().catch(() => ({}));
+            if (savedHoroscope.id) currentHoroscopeId = savedHoroscope.id;
+        } else if (horoscopeRes.status !== 401 && horoscopeRes.status !== 403) {
+            const horoscopeErr = await horoscopeRes.json().catch(() => ({}));
+            throw new Error(horoscopeErr.message || "Could not save horoscope details");
+        }
+    }
+
+    async function loadProfile() {
+        document.getElementById("loading").classList.add("show");
+        try {
+            const res = await fetch("/profile/me", { headers: authHeaders() });
+            if (res.status === 401 || res.status === 403) { localStorage.clear(); window.location.href = "/login"; return; }
+            if (res.ok) {
+                fillForm(await res.json());
+                await loadRelatedDetails();
+            }
+        } catch (e) { console.error(e); }
+        finally { document.getElementById("loading").classList.remove("show"); }
+    }
+
+    /* ── Build clean FormData (skip empty optional fields) ── */
+    function buildFormData() {
+        const fd = new FormData();
+        const skip = new Set(["id"]);
+        form.querySelectorAll("input, select, textarea").forEach(el => {
+            if (!el.name || el.type === "file") return;
+            if (skip.has(el.name)) return;
+            if (el.value !== "") fd.append(el.name, el.value);
+        });
+        ["photoFile", "aadhaarFile", "panFile"].forEach(id => {
+            const f = document.getElementById(id);
+            if (f.files[0]) fd.append(f.name, f.files[0]);
+        });
+        return fd;
+    }
+
+    /* ── Submit ── */
+    form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!validateStep(1) || !validateStep(2)) {
+            showToast("Please complete all required fields.", "error");
+            return;
+        }
+        document.getElementById("loading").classList.add("show");
+        const formData = buildFormData();
+        const isUpdate = !!currentProfileId;
+        try {
+            const res = await fetch(currentProfileId ? "/profile/" + currentProfileId : "/profile/save", {
+                method: currentProfileId ? "PUT" : "POST",
+                headers: authHeaders(),
+                body: formData
+            });
+            if (res.status === 401 || res.status === 403) { localStorage.clear(); window.location.href = "/login"; return; }
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                showToast(err.message || "Could not save profile. Check required fields.", "error");
+                return;
+            }
+            fillForm(await res.json());
+            await saveRelatedDetails();
+            showToast(isUpdate ? "Profile, family, education and horoscope details updated successfully!" : "Profile, family, education and horoscope details created successfully!", "success");
+        } catch (err) {
+            showToast("Error: " + err.message, "error");
+        } finally {
+            document.getElementById("loading").classList.remove("show");
+        }
+    });
+
+    /* ── Delete ── */
+    document.getElementById("delete-btn").addEventListener("click", async () => {
+        if (!currentProfileId || !confirm("Permanently delete this profile?")) return;
+        document.getElementById("loading").classList.add("show");
+        try {
+            const res = await fetch("/profile/" + currentProfileId, { method: "DELETE", headers: authHeaders() });
+            if (res.ok) {
+                showToast("Profile deleted.", "success");
+                setTimeout(() => window.location.href = "/profiles", 1200);
+            } else showToast("Delete failed.", "error");
+        } finally { document.getElementById("loading").classList.remove("show"); }
+    });
+
+    /* ── Live invalid clear ── */
+    form.querySelectorAll("input[required], select[required]").forEach(el => {
+        el.addEventListener("input", () => el.classList.remove("invalid"));
+    });
+
+    updateStepUI();
+    loadProfile();
+</script>
+</body>
+</html>

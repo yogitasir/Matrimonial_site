@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find Matches | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script src="/js/notifications.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff8f5; color: #1e1b18; }
+    .material-symbols-outlined { vertical-align: middle; }
+  </style>
+</head>
+<body>
+<header class="bg-white border-b border-[#ddc0bf] px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+  <div class="flex items-center gap-6">
+    <a href="/" class="font-semibold text-xl text-[#48000b]">Eternal Ties</a>
+    <a href="/dashboard" class="text-sm text-gray-600 hover:text-[#48000b]">Dashboard</a>
+    <a href="/messages" class="text-sm text-gray-600 hover:text-[#48000b]">Messages</a>
+  </div>
+  <div class="flex items-center gap-3">
+    <a href="/messages" class="relative text-sm text-gray-600 flex items-center gap-2" data-badge-messages>
+      Messages
+    </a>
+    <a href="/dashboard" class="relative text-sm text-gray-600 flex items-center gap-2" data-badge-requests>
+      Requests
+    </a>
+    <button onclick="logout()" class="px-4 py-2 text-sm rounded-lg border border-[#ddc0bf]">Logout</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto p-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold text-[#48000b]">Find Matches</h1>
+    <p id="request-limit-note" class="text-sm text-gray-500 mt-1">You can send up to 2 connection requests at a time.</p>
+  </div>
+
+  <form id="profile-search-form" class="bg-white p-6 rounded-xl shadow border border-[#efe6e2] grid md:grid-cols-5 gap-4 items-end mb-8">
+    <div>
+      <label class="block text-sm font-semibold text-[#48000b] mb-1">Looking for</label>
+      <select id="filter-looking-for" class="w-full rounded-lg border-gray-300">
+        <option value="">Any</option>
+        <option value="GROOM">A Groom</option>
+        <option value="BRIDE">A Bride</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-[#48000b] mb-1">Age Range</label>
+      <div class="flex gap-2 items-center">
+        <input id="filter-min-age" type="number" placeholder="24" class="w-full rounded-lg border-gray-300"/>
+        <span class="text-gray-500">to</span>
+        <input id="filter-max-age" type="number" placeholder="35" class="w-full rounded-lg border-gray-300"/>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-[#48000b] mb-1">Community</label>
+      <select id="filter-community" class="w-full rounded-lg border-gray-300">
+        <option value="">All</option>
+        <option value="Hindu">Hindu</option>
+        <option value="Muslim">Muslim</option>
+        <option value="Sikh">Sikh</option>
+        <option value="Christian">Christian</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-[#48000b] mb-1">Location</label>
+      <input id="filter-location" type="text" placeholder="City" class="w-full rounded-lg border-gray-300"/>
+    </div>
+    <button type="submit" class="bg-[#48000b] text-white h-11 rounded-lg font-semibold">Search</button>
+  </form>
+
+  <div id="page-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm"></div>
+  <div id="profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+  <div id="profiles-pagination" class="mt-8 flex justify-center gap-2 flex-wrap"></div>
+</main>
+
+<script>
+const PAGE_SIZE = 4;
+let currentPage = 0;
+const token = localStorage.getItem("token");
+
+if (!token) window.location.href = "/login";
+
+function authHeaders() {
+  return { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "/login";
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
+
+async function loadStats() {
+  const res = await fetch("/api/connection-requests/stats", { headers: authHeaders() });
+  if (res.ok) {
+    const stats = await res.json();
+    document.getElementById("request-limit-note").textContent =
+      `Pending requests: ${stats.pendingOutgoing}/${stats.maxPendingOutgoing}. Chat limit: ${stats.maxMessagesPerChat} messages per connection.`;
+  }
+}
+
+async function getRequestStatus(profileId) {
+  const res = await fetch(`/api/connection-requests/status/profile/${profileId}`, { headers: authHeaders() });
+  if (res.status === 204) return null;
+  if (!res.ok) return null;
+  return res.json();
+}
+
+function actionButton(profile, status) {
+  if (status?.status === "ACCEPTED") {
+    const chatUrl = status.conversationId ? `/messages?conversation=${status.conversationId}` : "/messages";
+    return `
+      <button onclick="window.location.href='/view-profile?id=${profile.id}'" class="w-full mt-2 border border-[#48000b] text-[#48000b] py-2 rounded-lg text-sm hover:bg-[#48000b] hover:text-white">View Full Profile</button>
+      <button onclick="window.location.href='${chatUrl}'" class="w-full mt-2 bg-[#48000b] text-white py-2 rounded-lg text-sm">Open Chat</button>`;
+  }
+  if (status?.status === "PENDING" && status.direction === "OUTGOING") {
+    return `<button disabled class="w-full mt-2 border border-gray-300 text-gray-500 py-2 rounded-lg text-sm">Request Sent</button>`;
+  }
+  if (status?.status === "PENDING" && status.direction === "INCOMING") {
+    return `<button onclick="acceptRequest(${status.id})" class="w-full mt-2 bg-[#48000b] text-white py-2 rounded-lg text-sm">Accept Request</button>`;
+  }
+  if (status?.status === "REJECTED" && status.direction === "OUTGOING") {
+    return `<button onclick="resendRequest(${profile.id})" class="w-full mt-2 border border-[#48000b] text-[#48000b] py-2 rounded-lg text-sm hover:bg-[#48000b] hover:text-white">Send Again</button>`;
+  }
+  return `<button onclick="sendRequest(${profile.id})" class="w-full mt-2 border border-[#48000b] text-[#48000b] py-2 rounded-lg text-sm hover:bg-[#48000b] hover:text-white">Send Request</button>`;
+}
+
+async function resendRequest(profileId) {
+  const res = await fetch("/api/connection-requests/resend", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ profileId, message: "I would like to connect with you again." })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert(data.message || "Could not resend request");
+    return;
+  }
+  await loadProfiles(currentPage);
+  await loadStats();
+}
+
+async function sendRequest(profileId) {
+  const res = await fetch("/api/connection-requests", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ profileId, message: "I would like to connect with you." })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert(data.message || "Could not send request");
+    return;
+  }
+  await loadProfiles(currentPage);
+  await loadStats();
+}
+
+async function acceptRequest(requestId) {
+  const res = await fetch(`/api/connection-requests/${requestId}/accept`, {
+    method: "POST",
+    headers: authHeaders()
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert(data.message || "Could not accept request");
+    return;
+  }
+  if (data.conversationId) {
+    window.location.href = `/messages?conversation=${data.conversationId}`;
+  } else {
+    await loadProfiles(currentPage);
+  }
+}
+
+function renderProfileCard(profile, status) {
+  const location = [profile.city, profile.state].filter(Boolean).join(", ");
+  const ageText = profile.age != null ? `, ${profile.age}` : "";
+  return `
+    <div class="bg-white rounded-xl overflow-hidden border border-[#efe6e2] shadow-sm">
+      <div class="h-64 overflow-hidden">
+        <img src="${escapeHtml(profile.photoUrl)}" alt="${escapeHtml(profile.displayName)}" class="w-full h-full object-cover"/>
+      </div>
+      <div class="p-4">
+        <h3 class="font-semibold text-[#48000b]">${escapeHtml(profile.displayName)}${ageText}</h3>
+        <p class="text-sm text-gray-500 mt-1">${escapeHtml(location || "Location not set")}</p>
+        ${profile.community ? `<p class="text-xs text-gray-400 mt-1">${escapeHtml(profile.community)}</p>` : ""}
+        ${actionButton(profile, status)}
+      </div>
+    </div>`;
+}
+
+function getFilterParams(page = currentPage) {
+  const params = new URLSearchParams({ page, size: PAGE_SIZE, sort: "newest" });
+  const lookingFor = document.getElementById("filter-looking-for").value;
+  const minAge = document.getElementById("filter-min-age").value;
+  const maxAge = document.getElementById("filter-max-age").value;
+  const community = document.getElementById("filter-community").value;
+  const location = document.getElementById("filter-location").value.trim();
+  if (lookingFor) params.set("lookingFor", lookingFor);
+  if (minAge) params.set("minAge", minAge);
+  if (maxAge) params.set("maxAge", maxAge);
+  if (community) params.set("community", community);
+  if (location) params.set("location", location);
+  return params;
+}
+
+function renderPagination(data) {
+  const container = document.getElementById("profiles-pagination");
+  if (!data.totalPages || data.totalPages <= 1) { container.innerHTML = ""; return; }
+  let html = `<button ${data.page === 0 ? "disabled" : ""} onclick="goToPage(${data.page - 1})" class="px-3 py-2 border rounded-lg">Prev</button>`;
+  for (let i = 0; i < data.totalPages; i++) {
+    html += `<button onclick="goToPage(${i})" class="px-3 py-2 border rounded-lg ${i === data.page ? "bg-[#48000b] text-white" : ""}">${i + 1}</button>`;
+  }
+  html += `<button ${data.page >= data.totalPages - 1 ? "disabled" : ""} onclick="goToPage(${data.page + 1})" class="px-3 py-2 border rounded-lg">Next</button>`;
+  container.innerHTML = html;
+}
+
+async function loadProfiles(page = 0) {
+  currentPage = page;
+  const grid = document.getElementById("profiles-grid");
+  grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">Loading...</div>`;
+  const res = await fetch(`/api/profiles/search?${getFilterParams(page)}`);
+  if (!res.ok) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-red-600">Failed to load profiles</div>`;
+    return;
+  }
+  const data = await res.json();
+  if (!data.content?.length) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">No profiles found.</div>`;
+    document.getElementById("profiles-pagination").innerHTML = "";
+    return;
+  }
+  const cards = await Promise.all(data.content.map(async profile => {
+    const status = await getRequestStatus(profile.id);
+    return renderProfileCard(profile, status);
+  }));
+  grid.innerHTML = cards.join("");
+  renderPagination(data);
+}
+
+function goToPage(page) { loadProfiles(page); }
+
+document.getElementById("profile-search-form").addEventListener("submit", e => {
+  e.preventDefault();
+  loadProfiles(0);
+});
+
+loadStats();
+loadProfiles(0);
+EternalNotifications.init();
+</script>
+</body>
+</html>

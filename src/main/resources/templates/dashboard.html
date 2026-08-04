@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en" xmlns:th="http://www.w3.org/1999/xhtml"><head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Dashboard | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "surface-container-highest": "#e9e1dc",
+                  "on-tertiary-fixed-variant": "#4c463c",
+                  "outline": "#8a7171",
+                  "on-tertiary-fixed": "#1f1b13",
+                  "tertiary-fixed": "#ebe1d4",
+                  "on-secondary-fixed-variant": "#5d4201",
+                  "secondary-container": "#fed488",
+                  "surface-bright": "#fff8f5",
+                  "surface-container-lowest": "#ffffff",
+                  "on-error-container": "#93000a",
+                  "on-secondary-container": "#785a1a",
+                  "inverse-on-surface": "#f8efea",
+                  "surface-tint": "#a43940",
+                  "tertiary-fixed-dim": "#cfc5b9",
+                  "secondary-fixed": "#ffdea5",
+                  "error": "#ba1a1a",
+                  "background": "#fff8f5",
+                  "primary-fixed": "#ffdad9",
+                  "secondary": "#775a19",
+                  "secondary-fixed-dim": "#e9c176",
+                  "on-tertiary-container": "#a49c90",
+                  "surface-container-low": "#fbf2ed",
+                  "surface-dim": "#e1d8d4",
+                  "error-container": "#ffdad6",
+                  "on-surface": "#1e1b18",
+                  "on-surface-variant": "#574241",
+                  "primary-fixed-dim": "#ffb3b3",
+                  "on-primary-container": "#f5767a",
+                  "tertiary": "#231f17",
+                  "outline-variant": "#ddc0bf",
+                  "on-primary-fixed-variant": "#85222a",
+                  "surface-container-high": "#efe6e2",
+                  "inverse-primary": "#ffb3b3",
+                  "inverse-surface": "#34302c",
+                  "on-error": "#ffffff",
+                  "tertiary-container": "#39342b",
+                  "primary": "#48000b",
+                  "surface-container": "#f5ece7",
+                  "on-background": "#1e1b18",
+                  "surface-variant": "#e9e1dc",
+                  "primary-container": "#6b0d1a",
+                  "surface": "#fff8f5",
+                  "on-primary": "#ffffff",
+                  "on-tertiary": "#ffffff",
+                  "on-primary-fixed": "#410009",
+                  "on-secondary-fixed": "#261900",
+                  "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "base": "8px",
+                  "stack-sm": "8px",
+                  "stack-md": "16px",
+                  "margin-mobile": "16px",
+                  "stack-lg": "32px",
+                  "gutter": "24px",
+                  "container-max": "1200px",
+                  "margin-desktop": "40px"
+          },
+          "fontFamily": {
+                  "headline-lg-mobile": ["Noto Serif"],
+                  "body-md": ["Plus Jakarta Sans"],
+                  "body-lg": ["Plus Jakarta Sans"],
+                  "display-lg": ["Noto Serif"],
+                  "label-lg": ["Plus Jakarta Sans"],
+                  "label-md": ["Plus Jakarta Sans"],
+                  "headline-md": ["Noto Serif"],
+                  "headline-lg": ["Noto Serif"]
+          },
+          "fontSize": {
+                  "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                  "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                  "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                  "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                  "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                  "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                  "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                  "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+        background-color: #fff8f5;
+        color: #1e1b18;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .premium-shadow {
+        box-shadow: 0 4px 20px rgba(107, 13, 26, 0.04);
+    }
+    .sidebar-active-gradient {
+        background: linear-gradient(90deg, rgba(72, 0, 11, 0.08) 0%, rgba(72, 0, 11, 0) 100%);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script src="/js/notifications.js"></script>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- SideNavBar -->
+<aside class="h-full w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-lg z-30">
+  <!-- Brand Identity -->
+  <div class="px-6 mb-stack-lg">
+    <a href="/" class="block cursor-pointer transition-all hover:opacity-80">
+      <h1 class="font-headline-lg text-headline-lg text-primary">Eternal Ties</h1>
+      <p class="font-label-md text-label-md text-on-surface-variant mt-1">Premium Matrimony</p>
+    </a>
+  </div>
+  <!-- User Brief -->
+  <div class="px-6 mb-stack-lg flex items-center gap-3">
+    <div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-highest border border-outline-variant">
+      <img class="w-full h-full object-cover" data-alt="A professional studio portrait of a sophisticated man in his early 30s with a warm, approachable smile, dressed in a sharp charcoal suit. The lighting is soft and cinematic, using high-end photography techniques with a clean, light-toned background that aligns with a premium matrimonial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw1SfKwVoW0l8bkqR3mnRiZWV3sv3c0LDtG-wpYnsNJg6YQ_DNAUJDQ84m91PiYS6wSjTSc39gad0l2rKPf1H0SfzaPfkiApbcqeWT9eig5FuN3Z4F8hCvrRnfdP15kpfoGijwhSHWHabxkJtLgNpux2pBWosumVDFyr2KgRzLVJ6TH6V1NgvAXq47brZROdvtnqnWVcwV5HMYaOYJGgimE0Glm0edKv4BU6702ODoq_2pr-fErbXiYV2XY4ANHoxQDvsWXIO0Z_So"/>
+    </div>
+    <div class="flex flex-col">
+      <span class="font-label-lg text-label-lg text-on-surface">Welcome back</span>
+      <h2 id="sidebar-user-name" class="font-label-lg text-label-lg text-on-surface">...</h2>
+      <span id="sidebar-user-email" class="font-label-md text-label-md text-on-surface-variant"></span>
+    </div>
+  </div>
+  <!-- Main Nav Links -->
+  <nav class="flex-grow space-y-1">
+    <a class="flex items-center gap-4 px-6 py-3 text-primary font-bold border-r-4 border-primary bg-primary-fixed/10 sidebar-active-gradient transition-all" href="#">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-label-md text-label-md">Dashboard</span>
+    </a>
+    <a th:href="@{/find-matches}" class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all nav-link">
+      <span class="material-symbols-outlined">favorite</span>
+      <span class="font-label-md text-label-md">Find Matches</span>
+    </a>
+    <a th:href="@{/profile-mgmt}"
+       class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all nav-link">
+      <span class="material-symbols-outlined">edit</span>
+      <span class="font-label-md text-label-md">Profile Creation</span>
+    </a>
+    <a th:href="@{/profiles}"
+       class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all nav-link">
+      <span class="material-symbols-outlined">group</span>
+      <span class="font-label-md text-label-md">My Profile</span>
+    </a>
+    <a th:href="@{/messages}" class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all" data-badge-messages>
+      <span class="material-symbols-outlined">mail</span>
+      <span class="font-label-md text-label-md flex-1">Messages</span>
+    </a>
+    <a th:href="@{/find-matches}" class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all" data-badge-requests>
+      <span class="material-symbols-outlined">star</span>
+      <span class="font-label-md text-label-md flex-1">Interests</span>
+    </a>
+    <a th:href="@{/}" class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all nav-link">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-label-md text-label-md">Landing Page</span>
+    </a>
+    <a class="flex items-center gap-4 px-6 py-3 text-on-tertiary-fixed-variant hover:bg-surface-container-highest transition-all" href="#">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-label-md text-label-md">Settings</span>
+    </a>
+  </nav>
+  <!-- CTA & Footer -->
+  <div class="px-6 mt-auto space-y-6">
+    <button class="w-full py-3 bg-primary text-on-primary font-label-lg text-label-lg rounded-lg premium-shadow active:scale-95 transition-all">
+      Upgrade Plan
+    </button>
+    <div class="space-y-2">
+      <a class="flex items-center gap-4 text-on-tertiary-fixed-variant hover:text-primary transition-colors" href="#">
+        <span class="material-symbols-outlined">help</span>
+        <span class="font-label-md text-label-md">Help Center</span>
+      </a>
+      <a class="flex items-center gap-4 text-on-tertiary-fixed-variant hover:text-primary transition-colors" href="#" id="logout-link">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="font-label-md text-label-md">Log Out</span>
+      </a>
+    </div>
+  </div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen px-margin-desktop py-stack-lg max-w-container-max mx-auto">
+  <!-- Header & Profile Completion Section -->
+  <section class="mb-stack-lg">
+    <div class="flex items-center justify-end gap-3 mb-4">
+      <a href="/" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors font-label-md text-label-md">
+        <span class="material-symbols-outlined text-base">home</span>
+        Landing Page
+      </a>
+      <button type="button" onclick="logout()" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors font-label-md text-label-md">
+        <span class="material-symbols-outlined text-base">logout</span>
+        Logout
+      </button>
+    </div>
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <h2 id="dashboard-greeting" class="font-headline-lg text-headline-lg text-on-surface">Welcome back</h2>
+        <p id="dashboard-subtitle" class="font-body-md text-body-md text-on-surface-variant mt-2 max-w-lg">Your journey to finding a lifelong connection is our priority. Here’s what’s happened since your last visit.</p>
+      </div>
+      <!-- Profile Completion Card -->
+      <div class="bg-surface-container p-6 rounded-xl w-full md:w-80 premium-shadow border border-outline-variant/30">
+        <div class="flex justify-between items-center mb-3">
+          <span class="font-label-lg text-label-lg text-on-surface">Profile Completion</span>
+          <span class="font-label-lg text-label-lg text-primary">85%</span>
+        </div>
+        <div class="w-full bg-surface-container-highest rounded-full h-2 mb-4">
+          <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+        </div>
+        <p class="font-label-md text-label-md text-on-surface-variant">Add a verified ID to reach 100% and get 2x more visibility.</p>
+      </div>
+    </div>
+  </section>
+  <!-- Stats Bento Grid — hidden for now
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-stack-lg">
+    <div class="md:col-span-2 bg-surface-container-low p-6 rounded-xl border border-outline-variant/20 flex flex-col justify-between h-40">
+      <div class="flex items-center gap-2 text-primary">
+        <span class="material-symbols-outlined">favorite</span>
+        <span class="font-label-lg text-label-lg">New Matches</span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <span id="stat-new-matches" class="font-display-lg text-display-lg text-on-surface">0</span>
+        <span class="font-label-md text-label-md text-secondary">profiles available</span>
+      </div>
+    </div>
+    <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant/20 flex flex-col justify-between h-40">
+      <div class="flex items-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined">visibility</span>
+        <span class="font-label-lg text-label-lg">Views</span>
+      </div>
+      <span class="font-display-lg text-display-lg text-on-surface">458</span>
+    </div>
+    <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant/20 flex flex-col justify-between h-40">
+      <div class="flex items-center gap-2 text-on-surface-variant">
+        <span class="material-symbols-outlined">chat_bubble</span>
+        <span class="font-label-lg text-label-lg">Active Chats</span>
+      </div>
+      <span id="stat-active-chats" class="font-display-lg text-display-lg text-on-surface">0</span>
+    </div>
+  </section>
+  -->
+  <!-- Account Verification (Google-style) -->
+  <section class="mb-stack-lg">
+    <div class="mb-4">
+      <h3 class="font-headline-md text-headline-md text-on-surface">Account Verification</h3>
+      <p class="font-body-md text-body-md text-on-surface-variant mt-1">Make sure you can always access your account and build trust with other members.</p>
+    </div>
+    <div id="verification-panel" class="bg-surface-container-low rounded-xl border border-outline-variant/20 overflow-hidden divide-y divide-outline-variant/20">
+      <div class="flex items-center justify-between gap-4 p-4 md:p-5 hover:bg-surface-container/50 transition-colors">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-on-surface-variant">mark_email_read</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-label-lg text-label-lg text-on-surface">Email Verification</p>
+            <p id="verification-email" class="font-label-md text-label-md text-on-surface-variant truncate"></p>
+            <div id="email-verification-badge" class="mt-2"></div>
+          </div>
+        </div>
+        <a id="email-verify-action" href="#" class="hidden flex-shrink-0 text-sm font-semibold text-primary hover:underline whitespace-nowrap">Verify</a>
+      </div>
+      <div class="flex items-center justify-between gap-4 p-4 md:p-5 hover:bg-surface-container/50 transition-colors">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-on-surface-variant">badge</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-label-lg text-label-lg text-on-surface">ID Verification</p>
+            <p class="font-label-md text-label-md text-on-surface-variant">Upload Aadhaar/PAN for Trusted Member badge</p>
+            <div id="id-verification-badge" class="mt-2"></div>
+          </div>
+        </div>
+        <a href="/profile-mgmt" class="flex-shrink-0 text-sm font-semibold text-primary hover:underline whitespace-nowrap">Upload</a>
+      </div>
+      <!-- Mobile Verification — hidden for now
+      <div class="flex items-center justify-between gap-4 p-4 md:p-5 hover:bg-surface-container/50 transition-colors opacity-70">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center flex-shrink-0">
+            <span class="material-symbols-outlined text-on-surface-variant">smartphone</span>
+          </div>
+          <div class="min-w-0">
+            <p class="font-label-lg text-label-lg text-on-surface">Mobile Verification</p>
+            <p class="font-label-md text-label-md text-on-surface-variant">Coming soon</p>
+          </div>
+        </div>
+      </div>
+      -->
+    </div>
+  </section>
+  <!-- New Matches Section (Card Grid) — hidden for now
+  <section class="mb-stack-lg">
+    <div class="flex items-center justify-between mb-stack-md">
+      <h3 class="font-headline-md text-headline-md text-on-surface">New Matches for You</h3>
+      <a class="text-primary font-label-lg text-label-lg hover:underline" href="#">View All</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden premium-shadow border border-outline-variant/20 group hover:-translate-y-1 transition-transform duration-300">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A portrait of a graceful woman in her late 20s with an elegant poise, wearing a modern silk sari in soft pastels. She is standing in a lush green garden during the golden hour, with soft, warm sunlight filtering through the trees. The photography is high-end and editorial, capturing a serene and respectful mood consistent with a luxury matrimonial site." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_U-AM0MAVzNiKGyKCxXgUimIwqf0Ybop2Rv_rO6o1QeDPhkN5CChmlHcobGx-stIgoJwxL9AF-6LTdS41qzBxPzg_-3eE-UKYtMr7IeMkEz4oZTrKSwQ-XanAUdk-VA0fs3U4bUsB3xVKbPQsifTsUaNeFBwelHIMsyhbJeYTk6Od48eq9YqqcdaTnwrI-v_79-raYWupWduF2235PHUhMs57bwWSwN022PHijWNIzz0HMC43Zi1YwrTcxkmTOI7wp6NqmI6GgWhj"/>
+          <div class="absolute top-3 right-3">
+            <span class="bg-surface/80 backdrop-blur-md text-primary px-3 py-1 rounded-full font-label-md text-label-md border border-primary/20">98% Match</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h4 class="font-headline-md text-headline-md text-on-surface">Priya S.</h4>
+          <p class="font-label-md text-label-md text-on-surface-variant">28 • Software Architect • Mumbai</p>
+          <div class="mt-4 flex gap-2">
+            <button class="flex-1 bg-primary text-on-primary py-2 rounded font-label-md text-label-md active:scale-95 transition-all">Express Interest</button>
+            <button class="p-2 border border-outline-variant rounded text-on-surface-variant hover:text-primary transition-colors">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden premium-shadow border border-outline-variant/20 group hover:-translate-y-1 transition-transform duration-300">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A refined woman in her late 20s sitting in a high-end cafe, holding a leather-bound book. She wears professional attire in soft cream tones. The lighting is soft and airy, emphasizing a modern light-mode aesthetic. The composition is elegant and minimalist, focused on her intelligent and calm expression, suitable for a premium matrimonial platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDAMZWqPvU8Ti4HBhZhGlGMwmfkvtAwcIcNvUsXdvXSLfayljRVgWaQhMl-MZmKKFvxcr1Pun5_EBvZym0Ob215cK6i5mCuLfUvHJstxVrUXEbmXeSle-Mqta6pgRRXg1UmeJVKgeYTEoFerJteT5UbLtYq3-qc3-CQMw7otqlpFPoyr41VJcOTyU2hllMNMxAoGlt_Zdpx_L-qjh7i9ZYX8lign5XjiCd-yn5c8H_st3KXbGjHu_tv4oFaRAkxbupPYl5TgGQUPPjg"/>
+          <div class="absolute top-3 right-3">
+            <span class="bg-surface/80 backdrop-blur-md text-primary px-3 py-1 rounded-full font-label-md text-label-md border border-primary/20">92% Match</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h4 class="font-headline-md text-headline-md text-on-surface">Ananya R.</h4>
+          <p class="font-label-md text-label-md text-on-surface-variant">27 • Product Designer • Bangalore</p>
+          <div class="mt-4 flex gap-2">
+            <button class="flex-1 bg-primary text-on-primary py-2 rounded font-label-md text-label-md active:scale-95 transition-all">Express Interest</button>
+            <button class="p-2 border border-outline-variant rounded text-on-surface-variant hover:text-primary transition-colors">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden premium-shadow border border-outline-variant/20 group hover:-translate-y-1 transition-transform duration-300">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="An editorial style portrait of a woman in her 30s with a warm and sophisticated presence, standing against a clean architectural background with soft shadows. She is dressed in an elegant ethnic ensemble with subtle gold detailing. The lighting is diffused and natural, highlighting a high-end, trustworthy, and premium matrimonial atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVXyI2z2ND9662v3xcxbnWx6cwsx0RWvxr_J_IPIoSji_7ZPsGM2p2A4XLWFo--2_e9SUSdhiU1aEdDPUle4L8NMe450PGcfc1kdg8xKVRzPNABZvF0WOmt62P0kAz1wibfVf6w1-izPu2WUKXv7-EyW5X-vChYm38Em31YtJORvAT-cqiqzCtVVasYJV_NydxzWgerMxIHacl21DlexH_FgK_JQeMjFepmi2B88AA5X6CxfO5mwSjZmgRD07PcshZQsiGds4ltJSS"/>
+          <div class="absolute top-3 right-3">
+            <span class="bg-surface/80 backdrop-blur-md text-primary px-3 py-1 rounded-full font-label-md text-label-md border border-primary/20">89% Match</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h4 class="font-headline-md text-headline-md text-on-surface">Meera K.</h4>
+          <p class="font-label-md text-label-md text-on-surface-variant">31 • Senior Cardiologist • Delhi</p>
+          <div class="mt-4 flex gap-2">
+            <button class="flex-1 bg-primary text-on-primary py-2 rounded font-label-md text-label-md active:scale-95 transition-all">Express Interest</button>
+            <button class="p-2 border border-outline-variant rounded text-on-surface-variant hover:text-primary transition-colors">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden premium-shadow border border-outline-variant/20 group hover:-translate-y-1 transition-transform duration-300">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A sophisticated woman in her late 20s photographed in a bright, modern interior with floor-to-ceiling windows. She has a confident and friendly demeanor, wearing a chic business-casual outfit in earthy neutrals. The scene is bright and airy, representing a high-contrast, premium, and intentional matrimonial matchmaking environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjm6GMne_1083TtTbQENKj8WccQ5APGzUJO8ksf0b8lb0eXoj4_CqBl1kk2U1leBNpZ-Fvh6wEPSQoap_9j2JXOCZ__x_m1LBZpzDFrHtkILv_CHKB3pYloHZLyZdEfNkssvYzxF5-5UyWNx3_FoMEUymripetAG64-EIPcrlcZmj9Qp-zy9jLMJ_DuuUsi6BH2xcw7Y6ZHS6_W279HOjwI5y-LtVAP9NMCuTlk4HzV2fac_Sb-5sv_VC9Q83co97LclntbbPxsSoq"/>
+          <div class="absolute top-3 right-3">
+            <span class="bg-surface/80 backdrop-blur-md text-primary px-3 py-1 rounded-full font-label-md text-label-md border border-primary/20">85% Match</span>
+          </div>
+        </div>
+        <div class="p-4">
+          <h4 class="font-headline-md text-headline-md text-on-surface">Ishani V.</h4>
+          <p class="font-label-md text-label-md text-on-surface-variant">29 • Management Consultant • Pune</p>
+          <div class="mt-4 flex gap-2">
+            <button class="flex-1 bg-primary text-on-primary py-2 rounded font-label-md text-label-md active:scale-95 transition-all">Express Interest</button>
+            <button class="p-2 border border-outline-variant rounded text-on-surface-variant hover:text-primary transition-colors">
+              <span class="material-symbols-outlined">mail</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  -->
+  <!-- Two Column Layout: Recent Interests & Suggestions -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+    <!-- Recent Interests -->
+    <div class="lg:col-span-2">
+      <div class="flex items-center justify-between mb-stack-md">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Recent Interests</h3>
+      </div>
+      <div id="incoming-requests-list" class="space-y-4">
+      <p class="text-on-surface-variant text-sm">Loading incoming requests...</p>
+    </div>
+    </div>
+    <!-- Profile Insights / Tips -->
+    <div class="lg:col-span-1">
+      <div class="bg-secondary-container/20 p-6 rounded-xl border border-secondary/10">
+        <h3 class="font-headline-md text-headline-md text-on-secondary-container mb-4">Daily Tips</h3>
+        <div class="space-y-6">
+          <div class="flex gap-4">
+            <div class="bg-secondary-container text-on-secondary-container w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined">lightbulb</span>
+            </div>
+            <div>
+              <h6 class="font-label-lg text-label-lg text-on-surface">Better Photos</h6>
+              <p class="font-label-md text-label-md text-on-surface-variant mt-1">Profiles with at least 3 high-quality portraits receive 70% more interests.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <div class="bg-surface-container-highest text-primary w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined">verified</span>
+            </div>
+            <div>
+              <h6 class="font-label-lg text-label-lg text-on-surface">Trust Matters</h6>
+              <p class="font-label-md text-label-md text-on-surface-variant mt-1">Get your government ID verified to earn the 'Trusted Member' badge.</p>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-outline-variant/30">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="material-symbols-outlined text-secondary">workspace_premium</span>
+              <span class="font-label-lg text-label-lg text-on-surface">Premium Benefits</span>
+            </div>
+            <ul class="space-y-2">
+              <li class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+                <span class="material-symbols-outlined text-green-600 text-sm">check_circle</span>
+                Unlimited Messages
+              </li>
+              <li class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+                <span class="material-symbols-outlined text-green-600 text-sm">check_circle</span>
+                See who viewed you
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<!-- Footer -->
+<footer class="ml-64 w-[calc(100%-256px)] mt-stack-lg border-t border-outline-variant bg-surface-container-low px-margin-desktop py-stack-lg flex flex-col items-center gap-stack-md text-center">
+  <h2 class="font-headline-md text-headline-md text-primary">Eternal Ties</h2>
+  <div class="flex flex-wrap justify-center gap-gutter">
+    <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Community Guidelines</a>
+    <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Support</a>
+    <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+    <a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+  </div>
+  <p class="font-body-md text-body-md text-on-surface-variant">© 2024 Eternal Ties Matrimonial Services. Designed for lasting connections.</p>
+</footer>
+<!-- Mobile Navigation (Only visible on small screens) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-surface border-t border-outline-variant shadow-lg flex justify-around items-center px-4 py-2">
+  <a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1" href="#">
+    <span class="material-symbols-outlined">home</span>
+    <span class="font-label-md text-label-md">Home</span>
+  </a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+    <span class="material-symbols-outlined">group</span>
+    <span class="font-label-md text-label-md">Matches</span>
+  </a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+    <span class="material-symbols-outlined">chat_bubble</span>
+    <span class="font-label-md text-label-md">Chat</span>
+  </a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant" href="#">
+    <span class="material-symbols-outlined">account_circle</span>
+    <span class="font-label-md text-label-md">Profile</span>
+  </a>
+</div>
+</body>
+
+
+
+
+
+
+
+<script>
+  console.log("Dashboard JS Loaded");
+
+  let currentUserId = null;
+
+  document.querySelectorAll("button").forEach(button => {
+    button.addEventListener("mousedown", function () {
+      this.classList.add("scale-95");
+    });
+    button.addEventListener("mouseup", function () {
+      this.classList.remove("scale-95");
+    });
+    button.addEventListener("mouseleave", function () {
+      this.classList.remove("scale-95");
+    });
+  });
+
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    window.location.href = "/login";
+  } else {
+    loadUserData();
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "/login";
+  }
+
+  document.getElementById("logout-link")?.addEventListener("click", function (e) {
+    e.preventDefault();
+    logout();
+  });
+
+  async function loadUserData() {
+    const token = localStorage.getItem("token");
+
+    try {
+      const response = await fetch("/api/user/me", {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.clear();
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!response.ok) {
+        console.error("Failed to load user data:", response.status);
+        return;
+      }
+
+      const user = await response.json();
+      console.log("Logged-in user:", user);
+      currentUserId = user.id;
+
+      if (!user.emailVerified && user.role !== "ADMIN") {
+        window.location.href = `/verify-email?email=${encodeURIComponent(user.email)}`;
+        return;
+      }
+
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
+
+      document.getElementById("sidebar-user-name").textContent = fullName || "Member";
+      document.getElementById("sidebar-user-email").textContent = user.email || "";
+      renderVerificationPanel(user);
+      document.getElementById("dashboard-greeting").textContent = "Welcome back, " + (user.firstName || "Member");
+
+      if (user.profileFor) {
+        document.getElementById("dashboard-subtitle").textContent =
+          "Profile created for: " + formatProfileFor(user.profileFor);
+      }
+
+      await loadDashboardData();
+      EternalNotifications.init({
+        userId: currentUserId,
+        onRequest: () => {
+          loadIncomingRequests();
+          loadConnectionStats();
+        }
+      });
+    } catch (error) {
+      console.error("Error loading user data", error);
+    }
+  }
+
+  function authHeaders() {
+    return {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + localStorage.getItem("token")
+    };
+  }
+
+  async function loadDashboardData() {
+    await loadIncomingRequests();
+  }
+
+  async function loadConnectionStats() {
+    const response = await fetch("/api/connection-requests/stats", { headers: authHeaders() });
+    if (!response.ok) return;
+    const stats = await response.json();
+    document.getElementById("stat-active-chats").textContent = stats.activeConversations;
+  }
+
+  async function loadProfileCount() {
+    const response = await fetch("/api/profiles/search?page=0&size=1");
+    if (!response.ok) return;
+    const data = await response.json();
+    document.getElementById("stat-new-matches").textContent = data.totalElements || 0;
+  }
+
+  async function loadIncomingRequests() {
+    const container = document.getElementById("incoming-requests-list");
+    const response = await fetch("/api/connection-requests/incoming", { headers: authHeaders() });
+    if (!response.ok) {
+      container.innerHTML = `<p class="text-sm text-red-600">Could not load requests.</p>`;
+      return;
+    }
+
+    const requests = await response.json();
+    if (!requests.length) {
+      container.innerHTML = `<p class="text-sm text-on-surface-variant">No pending requests right now.</p>`;
+      return;
+    }
+
+    container.innerHTML = requests.map(request => `
+      <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/20 flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-highest">
+          ${request.senderPhotoUrl ? `<img class="w-full h-full object-cover" src="${request.senderPhotoUrl}" alt=""/>` : ""}
+        </div>
+        <div class="flex-grow">
+          <h5 class="font-label-lg text-label-lg text-on-surface">${escapeHtml(request.senderName)}</h5>
+          <p class="font-label-md text-label-md text-on-surface-variant">Sent you a connection request</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="acceptRequest(${request.id})" class="bg-primary text-on-primary px-4 py-2 rounded font-label-md text-label-md">Accept</button>
+          <button onclick="rejectRequest(${request.id})" class="p-2 border border-outline-variant rounded text-on-surface-variant hover:text-error transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function acceptRequest(id) {
+    const response = await fetch(`/api/connection-requests/${id}/accept`, {
+      method: "POST",
+      headers: authHeaders()
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      alert(data.message || "Could not accept request");
+      return;
+    }
+    if (data.conversationId) {
+      window.location.href = `/messages?conversation=${data.conversationId}`;
+    } else {
+      await loadDashboardData();
+    }
+  }
+
+  async function rejectRequest(id) {
+    const response = await fetch(`/api/connection-requests/${id}/reject`, {
+      method: "POST",
+      headers: authHeaders()
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      alert(data.message || "Could not reject request");
+      return;
+    }
+    await loadDashboardData();
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text ?? "";
+    return div.innerHTML;
+  }
+
+  function formatProfileFor(value) {
+    return value.charAt(0) + value.slice(1).toLowerCase();
+  }
+
+  function formatVerifiedDate(isoDate) {
+    if (!isoDate) return "";
+    const date = new Date(isoDate);
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function verifiedBadge(label) {
+    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold">
+      <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1">check_circle</span>
+      ${label}
+    </span>`;
+  }
+
+  function pendingBadge(label) {
+    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">
+      <span class="material-symbols-outlined text-sm">schedule</span>
+      ${label}
+    </span>`;
+  }
+
+  function renderVerificationPanel(user) {
+    document.getElementById("verification-email").textContent = user.email || "";
+    const emailBadge = document.getElementById("email-verification-badge");
+    const verifyAction = document.getElementById("email-verify-action");
+
+    if (user.emailVerified) {
+      const since = formatVerifiedDate(user.emailVerifiedAt);
+      emailBadge.innerHTML = verifiedBadge(since ? `Verified since ${since}` : "Verified");
+      verifyAction.classList.add("hidden");
+    } else {
+      emailBadge.innerHTML = pendingBadge("Not verified");
+      verifyAction.href = `/verify-email?email=${encodeURIComponent(user.email || "")}`;
+      verifyAction.classList.remove("hidden");
+    }
+
+    document.getElementById("id-verification-badge").innerHTML = pendingBadge("Not submitted");
+  }
+</script>
+</html>

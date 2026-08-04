@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Eternal Ties</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #48000b; --primary-deep: #5B0013; --primary-light: #6b0d1a;
+            --primary-soft: rgba(72,0,11,.08); --primary-glow: rgba(91,0,19,.18);
+            --bg: #fff8f5; --surface: #fff; --surface-muted: #fbf2ed;
+            --outline: #ddc0bf; --text: #1e1b18; --text-muted: #574241; --text-soft: #8a7171;
+            --success: #2e7d32; --success-bg: #e8f5e9;
+            --error: #ba1a1a; --error-bg: #ffebee;
+            --radius: 16px; --shadow: 0 8px 32px rgba(72,0,11,.08);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+        .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align:middle; }
+        .wrap { max-width:1200px; margin:0 auto; padding:28px 24px 60px; }
+
+        .top-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; flex-wrap:wrap; gap:16px; }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .brand-icon { width:44px;height:44px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff; }
+        .brand h1 { font-family:'Noto Serif',serif; font-size:22px; color:var(--primary); }
+        .brand span { font-size:11px; color:var(--text-soft); text-transform:uppercase; letter-spacing:.06em; }
+        .nav-links { display:flex; gap:10px; flex-wrap:wrap; }
+        .nav-link, .btn {
+            display:inline-flex; align-items:center; gap:6px; padding:10px 18px;
+            border-radius:999px; font-size:13px; font-weight:600; text-decoration:none;
+            cursor:pointer; border:none; font-family:inherit; transition:.25s;
+        }
+        .nav-link { background:var(--surface); color:var(--primary); border:1px solid var(--outline); }
+        .nav-link:hover { background:var(--primary-soft); }
+        .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:#fff; box-shadow:0 4px 16px var(--primary-glow); }
+        .btn-primary:hover { transform:translateY(-1px); }
+        .btn-ghost { background:var(--surface); color:var(--primary); border:1px solid var(--outline); }
+        .btn-danger { background:var(--error-bg); color:var(--error); border:1px solid rgba(186,26,26,.2); }
+
+        .hero { margin-bottom:28px; }
+        .hero h2 { font-family:'Noto Serif',serif; font-size:32px; color:var(--primary); margin-bottom:8px; }
+        .hero p { color:var(--text-muted); }
+
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:28px; }
+        .stat-card { background:var(--surface); border:1px solid var(--outline); border-radius:var(--radius); padding:20px; }
+        .stat-card label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); }
+        .stat-card strong { display:block; font-size:28px; color:var(--primary); margin-top:4px; font-family:'Noto Serif',serif; }
+
+        .toast { position:fixed; top:24px; right:24px; z-index:2000; padding:14px 20px; border-radius:10px; font-size:14px; font-weight:600; display:none; box-shadow:var(--shadow); }
+        .toast.show { display:block; animation:slideIn .3s ease; }
+        .toast.success { background:var(--success-bg); color:var(--success); }
+        .toast.error { background:var(--error-bg); color:var(--error); }
+        @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:none} }
+
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; }
+        .card { background:var(--surface); border-radius:var(--radius); overflow:hidden; border:1px solid rgba(221,192,191,.6); box-shadow:var(--shadow); transition:.3s; max-width:420px; }
+        .card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(72,0,11,.12); }
+        .card-img { height:240px; background:var(--surface-muted); position:relative; overflow:hidden; }
+        .card-img img { width:100%; height:100%; object-fit:cover; }
+        .card-badge { position:absolute; top:12px; left:12px; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); padding:4px 12px; border-radius:999px; font-size:11px; font-weight:700; color:var(--primary); }
+        .card-body { padding:20px; }
+        .card-body h3 { font-family:'Noto Serif',serif; font-size:20px; color:var(--primary); margin-bottom:6px; }
+        .card-meta { font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:14px; }
+        .card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+        .tag { font-size:11px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--primary-soft); color:var(--primary-deep); }
+        .card-actions { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+        .card-actions button, .card-actions a {
+            display:flex; align-items:center; justify-content:center; gap:4px;
+            padding:10px 8px; border-radius:10px; font-size:12px; font-weight:700;
+            cursor:pointer; border:none; text-decoration:none; font-family:inherit; transition:.2s;
+        }
+        .act-view { background:var(--surface-muted); color:var(--text); border:1px solid var(--outline); }
+        .act-edit { background:var(--primary); color:#fff; }
+        .act-del { background:var(--error-bg); color:var(--error); }
+
+        .empty-state { text-align:center; padding:80px 24px; grid-column:1/-1; background:var(--surface); border-radius:var(--radius); border:2px dashed var(--outline); }
+        .empty-state .material-symbols-outlined { font-size:56px; color:var(--outline); margin-bottom:16px; }
+        .empty-state h3 { font-family:'Noto Serif',serif; color:var(--primary); margin-bottom:8px; }
+        .empty-state p { color:var(--text-muted); margin-bottom:20px; }
+
+        .overlay { position:fixed; inset:0; background:rgba(30,27,24,.5); backdrop-filter:blur(4px); z-index:1000; display:none; align-items:center; justify-content:center; padding:20px; }
+        .overlay.open { display:flex; }
+        .modal { background:var(--surface); border-radius:20px; max-width:640px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,.2); animation:modalIn .35s ease; }
+        @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:none} }
+        .modal-header { padding:28px 28px 0; display:flex; justify-content:space-between; align-items:flex-start; }
+        .modal-header h3 { font-family:'Noto Serif',serif; font-size:24px; color:var(--primary); }
+        .modal-close { background:none; border:none; cursor:pointer; color:var(--text-soft); padding:4px; border-radius:8px; }
+        .modal-close:hover { background:var(--primary-soft); color:var(--primary); }
+        .modal-photo { text-align:center; padding:20px 28px 0; }
+        .modal-photo img { width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid var(--surface-muted); box-shadow:var(--shadow); }
+        .modal-body { padding:24px 28px 28px; }
+        .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .detail-item { background:var(--surface-muted); border-radius:10px; padding:12px 14px; }
+        .detail-item label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-soft); display:block; margin-bottom:3px; }
+        .detail-item span { font-size:14px; font-weight:600; color:var(--text); }
+        .detail-item.full { grid-column:1/-1; }
+        .modal-footer { padding:0 28px 28px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+
+        .loading { text-align:center; padding:60px; color:var(--text-soft); grid-column:1/-1; }
+        .spinner { width:40px;height:40px;border:3px solid var(--outline);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+
+        @media(max-width:640px) {
+            .detail-grid { grid-template-columns:1fr; }
+            .card-actions { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" role="dialog">
+        <div class="modal-header">
+            <h3 id="modal-name">Profile Details</h3>
+            <button class="modal-close" onclick="closeModal()"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="modal-photo"><img id="modal-photo" alt="Profile"></div>
+        <div class="modal-body"><div class="detail-grid" id="modal-details"></div></div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+            <a class="btn btn-primary" id="modal-edit-btn" href="/profile-mgmt">Edit Profile</a>
+            <button class="btn btn-danger" id="modal-delete-btn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+    <nav class="top-nav">
+        <div class="brand">
+            <div class="brand-icon"><span class="material-symbols-outlined">person</span></div>
+            <div><h1>Eternal Ties</h1><span>My Profile</span></div>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link"><span class="material-symbols-outlined" style="font-size:18px">arrow_back</span> Dashboard</a>
+            <a href="/profile-mgmt" class="btn btn-primary" id="profile-action-btn">
+                <span class="material-symbols-outlined" style="font-size:18px">add</span> Create Profile
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h2>Your Profile</h2>
+        <p>Each account can have one matrimonial profile. View, edit, or delete your profile here.</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card"><label>Profile Status</label><strong id="stat-status">—</strong></div>
+        <div class="stat-card"><label>Profiles Allowed</label><strong>1</strong></div>
+    </div>
+
+    <div class="grid" id="profileContainer">
+        <div class="loading"><div class="spinner"></div>Loading your profile…</div>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/login";
+
+    const authHeaders = () => ({ "Authorization": "Bearer " + token });
+    let myProfile = null;
+
+    function toast(msg, type) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show " + type;
+        setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    function fullName(p) {
+        return [p.fname, p.mname, p.lname].filter(Boolean).join(" ");
+    }
+
+    function esc(s) {
+        if (!s) return "";
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function updateProfileActionButton(hasProfile) {
+        const btn = document.getElementById("profile-action-btn");
+        if (hasProfile) {
+            btn.href = "/profile-mgmt";
+            btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">edit</span> Edit Profile';
+        } else {
+            btn.href = "/profile-mgmt";
+            btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px">add</span> Create Profile';
+        }
+    }
+
+    function renderProfile(profile) {
+        const container = document.getElementById("profileContainer");
+        if (!profile) {
+            document.getElementById("stat-status").textContent = "Not Created";
+            updateProfileActionButton(false);
+            container.innerHTML = `
+                <div class="empty-state">
+                    <span class="material-symbols-outlined">person_off</span>
+                    <h3>No profile yet</h3>
+                    <p>Create your one matrimonial profile to start finding matches.</p>
+                    <a href="/profile-mgmt" class="btn btn-primary">Create Profile</a>
+                </div>`;
+            return;
+        }
+
+        document.getElementById("stat-status").textContent = "Active";
+        updateProfileActionButton(true);
+
+        const name = fullName(profile);
+        const loc = [profile.city, profile.state].filter(Boolean).join(", ");
+        container.innerHTML = `
+            <div class="card">
+                <div class="card-img">
+                    <img src="/profile/photo/${profile.id}" alt="${esc(name)}"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22240%22%3E%3Crect fill=%22%23fbf2ed%22 width=%22100%25%22 height=%22100%25%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22%238a7171%22 font-size=%2214%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Photo%3C/text%3E%3C/svg%3E'">
+                    <span class="card-badge">My Profile</span>
+                </div>
+                <div class="card-body">
+                    <h3>${esc(name)}</h3>
+                    <div class="card-meta">
+                        ${esc(profile.gender || "")}${profile.dob ? " · " + esc(profile.dob) : ""}<br>
+                        ${esc(loc || "Location not set")}<br>
+                        ${esc(profile.mobile || "")}
+                    </div>
+                    <div class="card-tags">
+                        ${profile.caste ? `<span class="tag">${esc(profile.caste)}</span>` : ""}
+                        ${profile.bloodGroup ? `<span class="tag">${esc(profile.bloodGroup)}</span>` : ""}
+                        ${profile.height ? `<span class="tag">${profile.height} cm</span>` : ""}
+                    </div>
+                    <div class="card-actions">
+                        <button class="act-view" onclick="viewProfile()">
+                            <span class="material-symbols-outlined" style="font-size:16px">visibility</span> View
+                        </button>
+                        <a class="act-edit" href="/profile-mgmt">
+                            <span class="material-symbols-outlined" style="font-size:16px">edit</span> Edit
+                        </a>
+                        <button class="act-del" onclick="deleteProfile()">
+                            <span class="material-symbols-outlined" style="font-size:16px">delete</span> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function viewProfile() {
+        if (!myProfile) return;
+        const p = myProfile;
+        document.getElementById("modal-name").textContent = fullName(p);
+        document.getElementById("modal-photo").src = "/profile/photo/" + p.id;
+
+        const fields = [
+            ["Gender", p.gender], ["Date of Birth", p.dob], ["Mobile", p.mobile],
+            ["Caste", p.caste], ["Blood Group", p.bloodGroup],
+            ["Height", p.height ? p.height + " cm" : ""], ["Weight", p.weight ? p.weight + " kg" : ""],
+            ["Complexion", p.complexion], ["Disability", p.disability],
+            ["City", p.city], ["District", p.district], ["State", p.state],
+            ["Country", p.country], ["Pincode", p.pincode],
+            ["Address", [p.addressLine1, p.addressLine2].filter(Boolean).join(", ")],
+            ["Personality", p.personality],
+            ["Aadhaar", p.aadhaarNumber], ["PAN", p.panNumber],
+        ];
+        document.getElementById("modal-details").innerHTML = fields
+            .filter(([, v]) => v)
+            .map(([l, v]) => `<div class="detail-item${l === "Address" || l === "Personality" ? " full" : ""}"><label>${l}</label><span>${esc(String(v))}</span></div>`)
+            .join("");
+
+        document.getElementById("modal-delete-btn").onclick = () => { closeModal(); deleteProfile(); };
+        document.getElementById("overlay").classList.add("open");
+    }
+
+    function closeModal() {
+        document.getElementById("overlay").classList.remove("open");
+    }
+
+    async function loadMyProfile() {
+        const container = document.getElementById("profileContainer");
+        try {
+            const res = await fetch("/profile/me", { headers: authHeaders() });
+            if (res.status === 401 || res.status === 403) {
+                localStorage.clear();
+                window.location.href = "/login";
+                return;
+            }
+            if (res.status === 404) {
+                myProfile = null;
+                renderProfile(null);
+                return;
+            }
+            if (!res.ok) {
+                container.innerHTML = `<div class="empty-state"><h3>Could not load profile</h3><p>Please try again later.</p></div>`;
+                return;
+            }
+            myProfile = await res.json();
+            renderProfile(myProfile);
+        } catch (e) {
+            toast("Error: " + e.message, "error");
+            container.innerHTML = `<div class="empty-state"><h3>Could not load profile</h3></div>`;
+        }
+    }
+
+    async function deleteProfile() {
+        if (!myProfile) return;
+        if (!confirm("Are you sure you want to permanently delete your profile?")) return;
+        try {
+            const res = await fetch("/profile/" + myProfile.id, { method: "DELETE", headers: authHeaders() });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                toast(data.message || "Profile deleted.", "success");
+                myProfile = null;
+                renderProfile(null);
+            } else {
+                toast(data.message || "Delete failed.", "error");
+            }
+        } catch (e) {
+            toast("Error: " + e.message, "error");
+        }
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+    loadMyProfile();
+</script>
+</body>
+</html>

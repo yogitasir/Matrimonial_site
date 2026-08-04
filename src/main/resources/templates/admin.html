@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Admin Panel | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-[#fff8f5] min-h-screen text-[#1e1b18]">
+  <header class="bg-white border-b border-[#efe6e2] px-6 py-4 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold">Admin Panel</h1>
+      <p class="text-sm text-gray-500">Manage all registered users</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="admin-name" class="text-sm text-gray-600"></span>
+      <button onclick="logout()" class="px-4 py-2 text-sm rounded-lg border border-[#ddc0bf] hover:bg-[#f5ece7]">Logout</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-lg font-semibold">Users</h2>
+      <button onclick="openCreateModal()" class="px-4 py-2 bg-[#6b0d1a] text-white rounded-lg text-sm hover:bg-[#48000b]">
+        + Add User
+      </button>
+    </div>
+
+    <div id="page-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm"></div>
+
+    <div class="bg-white rounded-xl border border-[#efe6e2] overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-[#f5ece7] text-left">
+          <tr>
+            <th class="px-4 py-3">ID</th>
+            <th class="px-4 py-3">Name</th>
+            <th class="px-4 py-3">Email</th>
+            <th class="px-4 py-3">Profile For</th>
+            <th class="px-4 py-3">Role</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-table-body">
+          <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Loading users...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Create / Edit Modal -->
+  <div id="user-modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-xl">
+      <h3 id="modal-title" class="text-lg font-semibold mb-4">Add User</h3>
+      <div id="modal-error" class="hidden mb-3 p-2 rounded bg-red-50 text-red-700 text-sm"></div>
+      <form id="user-form" class="space-y-3" onsubmit="submitUserForm(event)">
+        <input type="hidden" id="user-id"/>
+        <div>
+          <label class="block text-sm mb-1">First Name</label>
+          <input id="firstName" required class="w-full rounded-lg border-gray-300"/>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Last Name</label>
+          <input id="lastName" required class="w-full rounded-lg border-gray-300"/>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Email</label>
+          <input id="email" type="email" required class="w-full rounded-lg border-gray-300"/>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Password <span id="password-hint" class="text-gray-400">(required)</span></label>
+          <input id="password" type="password" class="w-full rounded-lg border-gray-300"/>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Profile For</label>
+          <select id="profileFor" required class="w-full rounded-lg border-gray-300">
+            <option value="MYSELF">Myself</option>
+            <option value="SON">Son</option>
+            <option value="DAUGHTER">Daughter</option>
+            <option value="SIBLING">Sibling</option>
+            <option value="FRIEND">Friend</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#6b0d1a] text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API_BASE = "http://localhost:8081/api";
+let editingUserId = null;
+
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function authHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + getToken()
+  };
+}
+
+function showError(elId, message) {
+  const el = document.getElementById(elId);
+  el.textContent = message;
+  el.classList.remove("hidden");
+}
+
+function hideError(elId) {
+  document.getElementById(elId).classList.add("hidden");
+}
+
+async function ensureAdminAccess() {
+  const token = getToken();
+  if (!token) {
+    window.location.href = "/login";
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/user/me`, { headers: authHeaders() });
+    if (!response.ok) {
+      localStorage.clear();
+      window.location.href = "/login";
+      return false;
+    }
+
+    const user = await response.json();
+    if (user.role !== "ADMIN") {
+      window.location.href = "/dashboard";
+      return false;
+    }
+
+    document.getElementById("admin-name").textContent = `${user.firstName} ${user.lastName}`;
+    return true;
+  } catch (err) {
+    showError("page-error", "Unable to verify admin access.");
+    return false;
+  }
+}
+
+async function loadUsers() {
+  hideError("page-error");
+  const tbody = document.getElementById("users-table-body");
+
+  try {
+    const response = await fetch(`${API_BASE}/admin/users`, { headers: authHeaders() });
+    if (response.status === 403) {
+      window.location.href = "/dashboard";
+      return;
+    }
+    if (!response.ok) {
+      throw new Error("Failed to load users");
+    }
+
+    const users = await response.json();
+    if (!users.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">No users found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = users.map(user => `
+      <tr class="border-t border-[#efe6e2]">
+        <td class="px-4 py-3">${user.id}</td>
+        <td class="px-4 py-3">${escapeHtml(user.firstName)} ${escapeHtml(user.lastName)}</td>
+        <td class="px-4 py-3">${escapeHtml(user.email)}</td>
+        <td class="px-4 py-3">${user.profileFor || "-"}</td>
+        <td class="px-4 py-3">
+          <span class="px-2 py-1 rounded-full text-xs ${user.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'}">${user.role}</span>
+        </td>
+        <td class="px-4 py-3 text-right space-x-2">
+          ${user.role === 'ADMIN'
+            ? '<span class="text-xs text-gray-400">Protected</span>'
+            : `<button onclick="openEditModal(${user.id})" class="text-[#6b0d1a] hover:underline">Edit</button>
+               <button onclick="deleteUser(${user.id})" class="text-red-600 hover:underline">Delete</button>`}
+        </td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    showError("page-error", "Could not load users. Is the backend running?");
+    tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-red-500">Error loading users</td></tr>`;
+  }
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
+
+function openCreateModal() {
+  editingUserId = null;
+  document.getElementById("modal-title").textContent = "Add User";
+  document.getElementById("password-hint").textContent = "(required)";
+  document.getElementById("user-form").reset();
+  document.getElementById("password").required = true;
+  hideError("modal-error");
+  document.getElementById("user-modal").classList.remove("hidden");
+}
+
+async function openEditModal(id) {
+  hideError("modal-error");
+  editingUserId = id;
+  document.getElementById("modal-title").textContent = "Edit User";
+  document.getElementById("password-hint").textContent = "(leave blank to keep current)";
+  document.getElementById("password").required = false;
+
+  const response = await fetch(`${API_BASE}/admin/users/${id}`, { headers: authHeaders() });
+  const user = await response.json();
+
+  document.getElementById("firstName").value = user.firstName || "";
+  document.getElementById("lastName").value = user.lastName || "";
+  document.getElementById("email").value = user.email || "";
+  document.getElementById("password").value = "";
+  document.getElementById("profileFor").value = user.profileFor || "MYSELF";
+  document.getElementById("user-modal").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("user-modal").classList.add("hidden");
+}
+
+async function submitUserForm(event) {
+  event.preventDefault();
+  hideError("modal-error");
+
+  const payload = {
+    firstName: document.getElementById("firstName").value.trim(),
+    lastName: document.getElementById("lastName").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    profileFor: document.getElementById("profileFor").value
+  };
+
+  const password = document.getElementById("password").value;
+  if (password) payload.password = password;
+
+  const url = editingUserId
+    ? `${API_BASE}/admin/users/${editingUserId}`
+    : `${API_BASE}/admin/users`;
+  const method = editingUserId ? "PUT" : "POST";
+
+  if (!editingUserId && !password) {
+    showError("modal-error", "Password is required for new users.");
+    return;
+  }
+
+  const response = await fetch(url, {
+    method,
+    headers: authHeaders(),
+    body: JSON.stringify(payload)
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    showError("modal-error", data.message || "Save failed.");
+    return;
+  }
+
+  closeModal();
+  await loadUsers();
+}
+
+async function deleteUser(id) {
+  if (!confirm("Delete this user and all related profile data?")) return;
+
+  const response = await fetch(`${API_BASE}/admin/users/${id}`, {
+    method: "DELETE",
+    headers: authHeaders()
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    showError("page-error", data.message || "Delete failed.");
+    return;
+  }
+
+  await loadUsers();
+}
+
+function logout() {
+  localStorage.clear();
+  window.location.href = "/login";
+}
+
+(async function init() {
+  const ok = await ensureAdminAccess();
+  if (ok) await loadUsers();
+})();
+</script>
+</body>
+</html>

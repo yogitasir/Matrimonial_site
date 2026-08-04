@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Messages | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script src="/js/notifications.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff8f5; color: #1e1b18; }
+    .chat-scroll { max-height: 420px; overflow-y: auto; }
+    .bubble-mine { background: #48000b; color: white; }
+    .bubble-other { background: #f5ece7; color: #1e1b18; }
+    .live-dot { width: 8px; height: 8px; border-radius: 999px; background: #16a34a; display: inline-block; }
+    .chat-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+    .chat-row.mine { flex-direction: row-reverse; }
+    .chat-avatar { width: 36px; height: 36px; border-radius: 999px; object-fit: cover; flex-shrink: 0; border: 2px solid #efe6e2; background: #f5ece7; }
+    .chat-avatar-lg { width: 44px; height: 44px; }
+  </style>
+</head>
+<body>
+<header class="bg-white border-b border-[#ddc0bf] px-6 py-4 flex items-center justify-between">
+  <div class="flex items-center gap-6">
+    <a href="/dashboard" class="font-semibold text-[#48000b]">← Dashboard</a>
+    <a href="/find-matches" class="text-sm text-gray-600">Find Matches</a>
+    <span id="live-status" class="text-xs text-gray-500 flex items-center gap-2"><span class="live-dot"></span> Live</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="enable-notifications-btn" type="button" class="hidden px-3 py-1.5 text-xs rounded-lg border border-[#ddc0bf] text-gray-600">Enable alerts</button>
+    <button onclick="logout()" class="px-4 py-2 text-sm rounded-lg border border-[#ddc0bf]">Logout</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto p-6 grid lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-1 bg-white rounded-xl border border-[#efe6e2] p-4">
+    <h2 class="font-semibold text-[#48000b] mb-4">Conversations</h2>
+    <div id="conversation-list" class="space-y-2 text-sm text-gray-500">Loading...</div>
+  </section>
+
+  <section class="lg:col-span-2 bg-white rounded-xl border border-[#efe6e2] p-4 flex flex-col min-h-[560px]">
+    <div id="chat-header" class="border-b border-[#efe6e2] pb-3 mb-3">
+      <h2 class="font-semibold text-[#48000b]">Select a conversation</h2>
+      <p id="chat-limit-note" class="text-xs text-gray-500 mt-1"></p>
+    </div>
+    <div id="chat-messages" class="chat-scroll flex-1 space-y-3 mb-4"></div>
+    <form id="chat-form" class="hidden flex gap-2">
+      <input id="chat-input" type="text" maxlength="1000" placeholder="Type a message..." class="flex-1 rounded-lg border-gray-300"/>
+      <button type="submit" class="bg-[#48000b] text-white px-4 rounded-lg">Send</button>
+    </form>
+    <p id="chat-disabled-note" class="hidden text-sm text-amber-700 bg-amber-50 p-3 rounded-lg"></p>
+  </section>
+</main>
+
+<script>
+const token = localStorage.getItem("token");
+let activeConversation = null;
+let currentUserId = null;
+let currentUserPhotoUrl = null;
+let currentUserName = "";
+let stompClient = null;
+let conversationSubscription = null;
+let metaSubscription = null;
+
+if (!token) window.location.href = "/login";
+
+function authHeaders() {
+  return { "Content-Type": "application/json", "Authorization": "Bearer " + token };
+}
+
+function logout() {
+  disconnectWebSocket();
+  localStorage.clear();
+  window.location.href = "/login";
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}
+
+function formatTime(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleString();
+}
+
+function avatarHtml(photoUrl, name, sizeClass = "") {
+  const safeName = name || "User";
+  const size = sizeClass ? `chat-avatar ${sizeClass}` : "chat-avatar";
+  const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(safeName)}&background=f5ece7&color=48000b&size=128`;
+  const src = photoUrl || fallback;
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(safeName)}" class="${size}" onerror="this.onerror=null;this.src='${fallback}'"/>`;
+}
+
+function renderMessageBubble(message) {
+  const mine = message.senderUserId === currentUserId;
+  const photoUrl = mine ? currentUserPhotoUrl : (message.senderPhotoUrl || activeConversation?.otherPhotoUrl);
+  const name = mine ? currentUserName : (message.senderName || activeConversation?.otherUserName || "User");
+
+  return `
+    <div class="chat-row ${mine ? "mine" : "other"}">
+      ${avatarHtml(photoUrl, name)}
+      <div class="max-w-[75%] rounded-xl px-4 py-2 text-sm ${mine ? "bubble-mine" : "bubble-other"}">
+        <div>${escapeHtml(message.content)}</div>
+        <div class="text-[10px] opacity-70 mt-1">${formatTime(message.sentAt)}</div>
+      </div>
+    </div>`;
+}
+
+function appendMessage(message) {
+  const container = document.getElementById("chat-messages");
+  if (container.querySelector("p.text-gray-500")) {
+    container.innerHTML = "";
+  }
+  container.insertAdjacentHTML("beforeend", renderMessageBubble(message));
+  container.scrollTop = container.scrollHeight;
+}
+
+function disconnectWebSocket() {
+  if (conversationSubscription) conversationSubscription.unsubscribe();
+  if (metaSubscription) metaSubscription.unsubscribe();
+  if (stompClient && stompClient.connected) stompClient.disconnect();
+}
+
+function subscribeToConversation(conversationId) {
+  if (!stompClient || !stompClient.connected) return;
+
+  if (conversationSubscription) conversationSubscription.unsubscribe();
+  if (metaSubscription) metaSubscription.unsubscribe();
+
+  conversationSubscription = stompClient.subscribe(`/topic/conversations/${conversationId}`, (frame) => {
+    const message = JSON.parse(frame.body);
+    if (activeConversation && message.conversationId === activeConversation.id) {
+      appendMessage(message);
+      if (message.senderUserId !== currentUserId) {
+        EternalNotifications.markConversationRead(activeConversation.id);
+      }
+    }
+    loadConversations();
+  });
+
+  metaSubscription = stompClient.subscribe(`/topic/conversations/${conversationId}/meta`, async () => {
+    if (activeConversation) {
+      await openConversation(activeConversation.id, false);
+    }
+  });
+}
+
+function connectWebSocket() {
+  const socket = new SockJS("/ws");
+  stompClient = Stomp.over(socket);
+  stompClient.debug = () => {};
+
+  stompClient.connect(
+    { Authorization: "Bearer " + token },
+    () => {
+      document.getElementById("live-status").innerHTML = `<span class="live-dot"></span> Live`;
+      if (activeConversation) {
+        subscribeToConversation(activeConversation.id);
+      }
+    },
+    () => {
+      document.getElementById("live-status").innerHTML = `<span class="live-dot" style="background:#dc2626"></span> Reconnecting...`;
+      setTimeout(connectWebSocket, 3000);
+    }
+  );
+}
+
+async function loadCurrentUser() {
+  const res = await fetch("/api/user/me", { headers: authHeaders() });
+  if (!res.ok) {
+    window.location.href = "/login";
+    return;
+  }
+  const user = await res.json();
+  currentUserId = user.id;
+  currentUserPhotoUrl = user.photoUrl || null;
+  currentUserName = [user.firstName, user.lastName].filter(Boolean).join(" ");
+}
+
+async function loadConversations() {
+  const res = await fetch("/api/conversations", { headers: authHeaders() });
+  const list = document.getElementById("conversation-list");
+  if (!res.ok) {
+    list.innerHTML = `<p class="text-red-600">Could not load conversations</p>`;
+    return;
+  }
+  const conversations = await res.json();
+  if (!conversations.length) {
+    list.innerHTML = `<p>No chats yet. Accept a request from Find Matches to start chatting.</p>`;
+    return;
+  }
+  list.innerHTML = conversations.map(c => `
+    <button type="button" onclick="openConversation(${c.id})"
+      class="w-full text-left p-3 rounded-lg border border-[#efe6e2] hover:bg-[#fbf2ed] ${activeConversation?.id === c.id ? "bg-[#fbf2ed] border-[#48000b]" : ""}">
+      <div class="flex items-start gap-3">
+        ${avatarHtml(c.otherPhotoUrl, c.otherUserName, "chat-avatar-lg")}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-[#48000b] truncate">${escapeHtml(c.otherUserName)}</div>
+            ${c.unreadCount > 0 ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#48000b] text-white text-[11px] font-bold flex items-center justify-center">${c.unreadCount}</span>` : ""}
+          </div>
+          <div class="text-xs text-gray-500 mt-1">${c.messageCount}/${c.maxMessages} messages</div>
+          ${c.lastMessage ? `<div class="text-xs text-gray-400 mt-1 truncate">${escapeHtml(c.lastMessage)}</div>` : ""}
+        </div>
+      </div>
+    </button>
+  `).join("");
+
+  const params = new URLSearchParams(window.location.search);
+  const conversationId = params.get("conversation");
+  if (conversationId && !activeConversation) {
+    openConversation(Number(conversationId));
+  }
+}
+
+async function openConversation(id, reloadMessages = true) {
+  const res = await fetch("/api/conversations", { headers: authHeaders() });
+  const conversations = await res.json();
+  activeConversation = conversations.find(c => c.id === id);
+  if (!activeConversation) return;
+
+  document.getElementById("chat-header").innerHTML = `
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        ${avatarHtml(activeConversation.otherPhotoUrl, activeConversation.otherUserName, "chat-avatar-lg")}
+        <div>
+          <h2 class="font-semibold text-[#48000b]">${escapeHtml(activeConversation.otherUserName)}</h2>
+          <p id="chat-limit-note" class="text-xs text-gray-500 mt-1">${activeConversation.messageCount}/${activeConversation.maxMessages} messages used</p>
+        </div>
+      </div>
+      ${activeConversation.otherProfileId ? `<a href="/view-profile?id=${activeConversation.otherProfileId}" class="text-sm border border-[#48000b] text-[#48000b] px-3 py-1.5 rounded-lg hover:bg-[#48000b] hover:text-white whitespace-nowrap">View Full Profile</a>` : ""}
+    </div>`;
+
+  if (reloadMessages) {
+    await loadMessages(id);
+  }
+
+  await EternalNotifications.markConversationRead(id);
+  subscribeToConversation(id);
+  await loadConversations();
+
+  const form = document.getElementById("chat-form");
+  const disabled = document.getElementById("chat-disabled-note");
+  if (activeConversation.canSendMessage) {
+    form.classList.remove("hidden");
+    disabled.classList.add("hidden");
+  } else {
+    form.classList.add("hidden");
+    disabled.classList.remove("hidden");
+    disabled.textContent = `Message limit reached (${activeConversation.maxMessages} messages). Upgrade to continue chatting.`;
+  }
+}
+
+async function loadMessages(conversationId) {
+  const res = await fetch(`/api/conversations/${conversationId}/messages`, { headers: authHeaders() });
+  const container = document.getElementById("chat-messages");
+  if (!res.ok) {
+    container.innerHTML = `<p class="text-red-600">Could not load messages</p>`;
+    return;
+  }
+  const messages = await res.json();
+  if (!messages.length) {
+    container.innerHTML = `<p class="text-gray-500 text-sm">No messages yet. Say hello!</p>`;
+    return;
+  }
+  container.innerHTML = messages.map(m => renderMessageBubble({
+    senderUserId: m.senderUserId ?? (m.mine ? currentUserId : activeConversation.otherUserId),
+    senderPhotoUrl: m.senderPhotoUrl,
+    senderName: m.senderName,
+    content: m.content,
+    sentAt: m.sentAt
+  })).join("");
+  container.scrollTop = container.scrollHeight;
+}
+
+document.getElementById("chat-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!activeConversation) return;
+  const input = document.getElementById("chat-input");
+  const content = input.value.trim();
+  if (!content) return;
+
+  if (stompClient && stompClient.connected) {
+    stompClient.send("/app/chat.send", {}, JSON.stringify({
+      conversationId: activeConversation.id,
+      content
+    }));
+    input.value = "";
+    return;
+  }
+
+  const res = await fetch(`/api/conversations/${activeConversation.id}/messages`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ content })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert(data.message || "Could not send message");
+    return;
+  }
+  input.value = "";
+  appendMessage(data);
+  await openConversation(activeConversation.id, false);
+});
+
+function setupNotificationButton() {
+  const btn = document.getElementById("enable-notifications-btn");
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "default") {
+    btn.classList.remove("hidden");
+    btn.onclick = async () => {
+      await EternalNotifications.requestBrowserPermission();
+      btn.classList.add("hidden");
+    };
+  }
+}
+
+(async function init() {
+  await loadCurrentUser();
+  await loadConversations();
+  connectWebSocket();
+  setupNotificationButton();
+  EternalNotifications.init({
+    userId: currentUserId,
+    onMessage: (message) => {
+      if (activeConversation && message.conversationId === activeConversation.id) {
+        appendMessage(message);
+      }
+      loadConversations();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Login &amp; Register</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Tailwind Configuration -->
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-highest": "#e9e1dc",
+                      "on-tertiary-fixed-variant": "#4c463c",
+                      "outline": "#8a7171",
+                      "on-tertiary-fixed": "#1f1b13",
+                      "tertiary-fixed": "#ebe1d4",
+                      "on-secondary-fixed-variant": "#5d4201",
+                      "secondary-container": "#fed488",
+                      "surface-bright": "#fff8f5",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-container": "#785a1a",
+                      "inverse-on-surface": "#f8efea",
+                      "surface-tint": "#a43940",
+                      "tertiary-fixed-dim": "#cfc5b9",
+                      "secondary-fixed": "#ffdea5",
+                      "error": "#ba1a1a",
+                      "background": "#fff8f5",
+                      "primary-fixed": "#ffdad9",
+                      "secondary": "#775a19",
+                      "secondary-fixed-dim": "#e9c176",
+                      "on-tertiary-container": "#a49c90",
+                      "surface-container-low": "#fbf2ed",
+                      "surface-dim": "#e1d8d4",
+                      "error-container": "#ffdad6",
+                      "on-surface": "#1e1b18",
+                      "on-surface-variant": "#574241",
+                      "primary-fixed-dim": "#ffb3b3",
+                      "on-primary-container": "#f5767a",
+                      "tertiary": "#231f17",
+                      "outline-variant": "#ddc0bf",
+                      "on-primary-fixed-variant": "#85222a",
+                      "surface-container-high": "#efe6e2",
+                      "inverse-primary": "#ffb3b3",
+                      "inverse-surface": "#34302c",
+                      "on-error": "#ffffff",
+                      "tertiary-container": "#39342b",
+                      "primary": "#48000b",
+                      "surface-container": "#f5ece7",
+                      "on-background": "#1e1b18",
+                      "surface-variant": "#e9e1dc",
+                      "primary-container": "#6b0d1a",
+                      "surface": "#fff8f5",
+                      "on-primary": "#ffffff",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-fixed": "#410009",
+                      "on-secondary-fixed": "#261900",
+                      "on-secondary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "stack-sm": "8px",
+                      "stack-md": "16px",
+                      "margin-mobile": "16px",
+                      "stack-lg": "32px",
+                      "gutter": "24px",
+                      "container-max": "1200px",
+                      "margin-desktop": "40px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Noto Serif"],
+                      "body-md": ["Plus Jakarta Sans"],
+                      "body-lg": ["Plus Jakarta Sans"],
+                      "display-lg": ["Noto Serif"],
+                      "label-lg": ["Plus Jakarta Sans"],
+                      "label-md": ["Plus Jakarta Sans"],
+                      "headline-md": ["Noto Serif"],
+                      "headline-lg": ["Noto Serif"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                      "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                      "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                      "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                      "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                      "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                      "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }]
+              }
+            },
+          },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .form-transition {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .hidden-form {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .active-form {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .custom-shadow {
+            box-shadow: 0 10px 30px -10px rgba(107, 13, 26, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface">
+<main class="min-h-screen flex flex-col md:flex-row overflow-hidden">
+    <!-- Left Side: Visual Brand Experience -->
+    <section class="hidden md:flex md:w-1/2 relative bg-primary items-center justify-center p-margin-desktop overflow-hidden">
+        <!-- Animated Background Mesh (Simplified CSS Version) -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none">
+            <div class="absolute w-full h-full bg-[radial-gradient(circle_at_50%_50%,_rgba(255,218,217,0.2)_0%,_transparent_50%)]"></div>
+        </div>
+        <div class="relative z-10 w-full max-w-lg">
+            <div class="aspect-[4/5] rounded-xl overflow-hidden custom-shadow border border-outline-variant/20">
+                <div class="w-full h-full bg-cover bg-center transition-transform duration-700 hover:scale-105" data-alt="Romantic wedding ceremony setup with a You + Me sign, greenery, candles, and elegant seating — symbolizing two people coming together." style="background-image: url('/images/login-you-and-me.png')">
+                </div>
+            </div>
+            <div class="mt-stack-lg text-center md:text-left">
+                <h2 class="font-display-lg text-display-lg text-primary-fixed mb-4">Finding the one starts with a single step.</h2>
+                <p class="font-body-lg text-body-lg text-primary-fixed/80 max-w-md">Join over 100,000 members who found their soulmate through our curated, secure, and respectful community.</p>
+            </div>
+        </div>
+        <!-- Absolute positioned floating element -->
+        <div class="absolute bottom-10 right-10 p-stack-md bg-surface/10 backdrop-blur-md rounded-lg border border-white/10 hidden lg:block">
+            <div class="flex items-center gap-4">
+                <div class="flex -space-x-2">
+                    <div class="w-8 h-8 rounded-full border-2 border-primary bg-cover bg-center" data-alt="Close up face of a smiling professional woman, high-end studio lighting, soft cream background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAQHdhFJJHVfPDZFPvY5VvyR0OgU-YqeUUWZkDFE_xQeXhu1T6YvjPxdq3bP4ptxzgY5wolqgSEkBd4ZlFANxV5GBs17W8y5URTXE9MACcnGIYc5EpsT6Nmqb2Any9i1WaCltsBK2uH2Ynsc47s3DctWGC23HQ56_oVCWM2B1vIu8BRnsQPkXieqWtUhnSRVR9d01J14UVJtM6o4JUiQjRQraGwaLnXc5iTG5exfglFXxG2XtRkcme7l484zuEhn1YosOZZd_B0axN0')"></div>
+                    <div class="w-8 h-8 rounded-full border-2 border-primary bg-cover bg-center" data-alt="Close up face of a professional man in a tailored suit, warm lighting, natural expression." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDCZLH9n91JKf4cO6SgVEMjPcRGU91Fk_qh1OihxcOgDN2pX4GZiLkiYz2mPGzctz7iqUsZxPBkSYFHpBz9JeHSedIohmjWLAEZTazBICRZzuU6BD6tF9hs2quGdraD45Vp_-IcDPzt2PjEQ-ijKkeSDx20DPkBj3dJd6PwoydXZDIicfBy7fdw3w-PbPpG0Fz7W8UqTrCpCLTdEEjTYf0ccyTGIpFPR7KE2FuS8ZnqdmfkZQNTbtKJPOIIjQWi5ttfG-URGGOYQKo1')"></div>
+                    <div class="w-8 h-8 rounded-full border-2 border-primary bg-cover bg-center" data-alt="Close up face of a happy mature woman, elegant accessories, soft focus background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDWw_2eXzx7MSS-SKtuFJwk4lXI5aP3ONBDn7VNKDl9_z-WHt8nG1iEVolVJTjHwYHfHrGymUHoIcejqD9RrSFkXT0ETufrlek_3leBcn6e20BFj9vEk8TxRGS8upKP6cLX2IAIoV9bQNZmvb9_sBh_5ipgWPDJdMY1XyQ73gPwlDjqqdrtkkWXEKqd_rNAFZ7L62zSyrQd3C-RN4cMG7olI6wMVuvm2Uqjyshk4KE7QYAEOLUCbRyH4E1BM0Ux6fNBsJnq4D4Y2Fdv')"></div>
+                </div>
+                <span class="font-label-md text-label-md text-primary-fixed">12 New Matches today</span>
+            </div>
+        </div>
+    </section>
+    <!-- Right Side: Forms Container -->
+    <section class="flex-1 flex flex-col bg-surface overflow-y-auto px-margin-mobile py-stack-lg md:px-margin-desktop justify-center relative">
+        <div class="max-w-md mx-auto w-full">
+            <!-- Branding Header -->
+            <header class="mb-stack-lg flex flex-col items-center md:items-start">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Eternal Ties</h1>
+                </div>
+                <p class="font-label-lg text-label-lg text-on-surface-variant uppercase tracking-widest" id="form-subtitle">Welcome back</p>
+            </header>
+            <!-- Login Form -->
+            <div class="form-transition active-form" id="login-form-container">
+                <form class="space-y-stack-md" onsubmit="return false;">
+                    <div>
+                        <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="login-email">Email Address</label>
+                        <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all placeholder:text-outline-variant/60" id="login-email" placeholder="e.g. james.smith@example.com" type="email"/>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block font-label-lg text-label-lg text-on-surface-variant" for="login-password">Password</label>
+                            <a class="font-label-md text-label-md text-primary hover:underline transition-all" href="#">Forgot Password?</a>
+                        </div>
+                        <div class="relative">
+                            <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all placeholder:text-outline-variant/60" id="login-password" placeholder="••••••••" type="password"/>
+                            <button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary" type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')">
+                                <span class="material-symbols-outlined text-lg" id="login-eye-icon">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 py-2">
+                        <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" id="remember-me" type="checkbox"/>
+                        <label class="font-label-md text-label-md text-on-surface-variant" for="remember-me">Stay signed in for 30 days</label>
+                    </div>
+                    <p id="login-error" class="text-on-error font-label-md text-label-md px-2 py-1 bg-error-container/20 rounded hidden"></p>
+                    <button onclick="handleLogin()" class="w-full h-[56px] bg-primary text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary-container transition-all active:scale-[0.98] custom-shadow mt-4">
+                        Sign In
+                    </button>
+                </form>
+                <div class="mt-stack-lg pt-stack-lg border-t border-surface-container-highest">
+                    <p class="text-center font-body-md text-body-md text-on-surface-variant">
+                        New to Eternal Ties?
+                        <button class="text-primary font-bold hover:underline" onclick="toggleForms('register')">Create an Account</button>
+                    </p>
+                </div>
+            </div>
+            <!-- Registration Form -->
+            <div class="form-transition hidden-form" id="register-form-container">
+                <form class="space-y-stack-md" onsubmit="return false;">
+                    <div class="grid grid-cols-2 gap-stack-md">
+                        <div>
+                            <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="reg-fname">First Name</label>
+                            <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all" id="reg-fname" placeholder="James" type="text"/>
+                        </div>
+                        <div>
+                            <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="reg-lname">Last Name</label>
+                            <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all" id="reg-lname" placeholder="Smith" type="text"/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="reg-email">Email Address</label>
+                        <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all" id="reg-email" placeholder="james.smith@email.com" type="email"/>
+                    </div>
+                    <div>
+                        <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="reg-profile-for">Creating profile for</label>
+                        <select class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all appearance-none bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgc3Ryb2tlPSIjODhhNzE3MSIgc3Ryb2tlLXdpZHRoPSIyIj48cGF0aCBkPSJNNiA5bDYgNiA2LTYiLz48L3N2Zz4=')] bg-[length:20px] bg-[right_16px_center] bg-no-repeat" id="reg-profile-for">
+                            <option>Myself</option>
+                            <option>Son</option>
+                            <option>Daughter</option>
+                            <option>Sibling</option>
+                            <option>Friend</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-label-lg text-label-lg text-on-surface-variant mb-2" for="reg-password">Password</label>
+                        <input class="w-full h-[52px] px-4 rounded-lg border-outline-variant focus:border-secondary focus:ring-1 focus:ring-secondary bg-surface-container-lowest text-on-surface font-body-md transition-all" id="reg-password" placeholder="Minimum 8 characters" type="password"/>
+                        <p class="mt-2 text-on-error font-label-md text-label-md px-2 py-1 bg-error-container/20 rounded hidden" id="password-validation">Password must contain at least one uppercase letter and one number.</p>
+                    </div>
+                    <div class="py-2">
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input class="mt-1 w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="checkbox"/>
+                            <span class="font-label-md text-label-md text-on-surface-variant">
+                                    I agree to the <a class="text-primary hover:underline" href="#">Terms of Service</a> and <a class="text-primary hover:underline" href="#">Privacy Policy</a>.
+                                </span>
+                        </label>
+                    </div>
+                    <p id="register-error" class="text-on-error font-label-md text-label-md px-2 py-1 bg-error-container/20 rounded hidden"></p>
+                    <button onclick="handleRegister()" class="w-full h-[56px] bg-primary text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary-container transition-all active:scale-[0.98] custom-shadow">
+                        Create Account
+                    </button>
+                </form>
+                <div class="mt-stack-lg pt-stack-lg border-t border-surface-container-highest">
+                    <p class="text-center font-body-md text-body-md text-on-surface-variant">
+                        Already a member?
+                        <button class="text-primary font-bold hover:underline" onclick="toggleForms('login')">Log In</button>
+                    </p>
+                </div>
+            </div>
+            <!-- Trust Badges -->
+            <div class="mt-stack-lg grid grid-cols-3 gap-stack-md opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <div class="flex flex-col items-center gap-1">
+                    <span class="material-symbols-outlined text-on-surface-variant">verified_user</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface-variant">Verified</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <span class="material-symbols-outlined text-on-surface-variant">lock</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface-variant">Secure</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <span class="material-symbols-outlined text-on-surface-variant">forum</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter text-on-surface-variant">Support</span>
+                </div>
+            </div>
+        </div>
+        <!-- Footer for forms page -->
+        <footer class="mt-auto pt-stack-lg text-center">
+            <p class="font-label-md text-label-md text-on-surface-variant/60">© 2024 Eternal Ties Matrimonial Services. Designed for lasting connections.</p>
+        </footer>
+    </section>
+</main>
+<script>
+    function toggleForms(target) {
+        const loginForm = document.getElementById('login-form-container');
+        const registerForm = document.getElementById('register-form-container');
+        const subtitle = document.getElementById('form-subtitle');
+
+        if (target === 'register') {
+            loginForm.classList.remove('active-form');
+            loginForm.classList.add('hidden-form');
+            setTimeout(() => {
+                registerForm.classList.remove('hidden-form');
+                registerForm.classList.add('active-form');
+                subtitle.innerText = "Start Your Journey";
+            }, 400);
+        } else {
+            registerForm.classList.remove('active-form');
+            registerForm.classList.add('hidden-form');
+            setTimeout(() => {
+                loginForm.classList.remove('hidden-form');
+                loginForm.classList.add('active-form');
+                subtitle.innerText = "Welcome back";
+            }, 400);
+        }
+    }
+
+    // Mock Validation for demonstration
+    const regPasswordInput = document.getElementById('reg-password');
+    const validationMsg = document.getElementById('password-validation');
+
+    regPasswordInput?.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val.length > 0 && val.length < 8) {
+            validationMsg.classList.remove('hidden');
+        } else {
+            validationMsg.classList.add('hidden');
+        }
+    });
+
+
+ //API integration
+    const API_BASE = "http://localhost:8081/api/auth";
+
+async function handleRegister() {
+    const firstName = document.getElementById('reg-fname').value.trim();
+    const lastName = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const profileForRaw = document.getElementById('reg-profile-for').value; // "Myself", "Son", etc.
+    const errorEl = document.getElementById('register-error');
+
+    // Basic validation
+    if (!firstName || !lastName || !email || !password) {
+        showError(errorEl, "Please fill all fields.");
+        return;
+    }
+    if (password.length < 8) {
+        showError(errorEl, "Password must be at least 8 characters.");
+        return;
+    }
+
+    // Map dropdown text to backend enum (MYSELF, SON, DAUGHTER, SIBLING, FRIEND)
+    const profileFor = profileForRaw.toUpperCase();
+
+    try {
+        const response = await fetch(`${API_BASE}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ firstName, lastName, email, password, profileFor })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            showError(errorEl, data.message || "Registration failed.");
+            return;
+        }
+
+        localStorage.setItem("pendingVerificationEmail", email);
+        if (data.mailEnabled) {
+          alert("Account created! Check your email for the 6-digit OTP.");
+        }
+        window.location.href = `/verify-email?email=${encodeURIComponent(email)}`;
+
+    } catch (err) {
+        showError(errorEl, "Network error — is the backend running?");
+        console.error(err);
+    }
+}
+
+async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('login-error');
+
+    if (!email || !password) {
+        showError(errorEl, "Please enter email and password.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            if (data.needsVerification) {
+                localStorage.setItem("pendingVerificationEmail", data.email || email);
+                window.location.href = `/verify-email?email=${encodeURIComponent(data.email || email)}`;
+                return;
+            }
+            showError(errorEl, data.message || data || "Invalid email or password.");
+            return;
+        }
+
+        localStorage.removeItem("pendingVerificationEmail");
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("email", data.email);
+        localStorage.setItem("firstName", data.firstName);
+        localStorage.setItem("role", data.role);
+
+        window.location.href = data.role === "ADMIN" ? "/admin" : "/dashboard";
+
+    } catch (err) {
+        showError(errorEl, "Network error — is the backend running?");
+        console.error(err);
+    }
+}
+
+function showError(el, message) {
+    el.innerText = message;
+    el.classList.remove('hidden');
+}
+
+function togglePasswordVisibility(inputId, iconId) {
+    console.log("Toggle called for:", inputId, iconId);
+
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.innerText = "visibility_off";
+    } else {
+        input.type = "password";
+        icon.innerText = "visibility";
+    }
+}
+</script>
+</body></html>

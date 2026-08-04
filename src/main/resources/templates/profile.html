@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Find Matches | Eternal Ties</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "surface-container-highest": "#e9e1dc",
+                  "on-tertiary-fixed-variant": "#4c463c",
+                  "outline": "#8a7171",
+                  "on-tertiary-fixed": "#1f1b13",
+                  "tertiary-fixed": "#ebe1d4",
+                  "on-secondary-fixed-variant": "#5d4201",
+                  "secondary-container": "#fed488",
+                  "surface-bright": "#fff8f5",
+                  "surface-container-lowest": "#ffffff",
+                  "on-error-container": "#93000a",
+                  "on-secondary-container": "#785a1a",
+                  "inverse-on-surface": "#f8efea",
+                  "surface-tint": "#a43940",
+                  "tertiary-fixed-dim": "#cfc5b9",
+                  "secondary-fixed": "#ffdea5",
+                  "error": "#ba1a1a",
+                  "background": "#fff8f5",
+                  "primary-fixed": "#ffdad9",
+                  "secondary": "#775a19",
+                  "secondary-fixed-dim": "#e9c176",
+                  "on-tertiary-container": "#a49c90",
+                  "surface-container-low": "#fbf2ed",
+                  "surface-dim": "#e1d8d4",
+                  "error-container": "#ffdad6",
+                  "on-surface": "#1e1b18",
+                  "on-surface-variant": "#574241",
+                  "primary-fixed-dim": "#ffb3b3",
+                  "on-primary-container": "#f5767a",
+                  "tertiary": "#231f17",
+                  "outline-variant": "#ddc0bf",
+                  "on-primary-fixed-variant": "#85222a",
+                  "surface-container-high": "#efe6e2",
+                  "inverse-primary": "#ffb3b3",
+                  "inverse-surface": "#34302c",
+                  "on-error": "#ffffff",
+                  "tertiary-container": "#39342b",
+                  "primary": "#48000b",
+                  "surface-container": "#f5ece7",
+                  "on-background": "#1e1b18",
+                  "surface-variant": "#e9e1dc",
+                  "primary-container": "#6b0d1a",
+                  "surface": "#fff8f5",
+                  "on-primary": "#ffffff",
+                  "on-tertiary": "#ffffff",
+                  "on-primary-fixed": "#410009",
+                  "on-secondary-fixed": "#261900",
+                  "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "base": "8px",
+                  "stack-sm": "8px",
+                  "stack-md": "16px",
+                  "margin-mobile": "16px",
+                  "stack-lg": "32px",
+                  "gutter": "24px",
+                  "container-max": "1200px",
+                  "margin-desktop": "40px"
+          },
+          "fontFamily": {
+                  "headline-lg-mobile": ["Noto Serif"],
+                  "body-md": ["Plus Jakarta Sans"],
+                  "body-lg": ["Plus Jakarta Sans"],
+                  "display-lg": ["Noto Serif"],
+                  "label-lg": ["Plus Jakarta Sans"],
+                  "label-md": ["Plus Jakarta Sans"],
+                  "headline-md": ["Noto Serif"],
+                  "headline-lg": ["Noto Serif"]
+          },
+          "fontSize": {
+                  "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                  "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                  "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                  "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                  "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                  "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                  "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                  "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    body {
+        background-color: #fff8f5;
+        color: #1e1b18;
+        -webkit-font-smoothing: antialiased;
+    }
+    .filter-sidebar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .filter-sidebar::-webkit-scrollbar-thumb {
+        background: #ddc0bf;
+        border-radius: 10px;
+    }
+    .custom-shadow {
+        box-shadow: 0 4px 20px rgba(107, 13, 26, 0.04);
+    }
+  </style>
+</head>
+<body class="font-body-md text-body-md min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="w-full top-0 sticky z-50 bg-surface dark:bg-surface-dim shadow-sm">
+  <nav class="flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto">
+    <div class="flex items-center gap-stack-lg">
+      <span class="font-headline-md text-headline-md text-primary dark:text-primary-fixed">Eternal Ties</span>
+      <div class="hidden md:flex gap-stack-md">
+        <a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-lg text-label-lg" href="#">Find Matches</a>
+        <a class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200 font-label-lg text-label-lg" href="#">Premium</a>
+        <a class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-200 font-label-lg text-label-lg" href="#">Success Stories</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-stack-md">
+      <div class="hidden lg:flex items-center bg-surface-container rounded-full px-4 py-2 gap-2">
+        <span class="material-symbols-outlined text-on-surface-variant">search</span>
+        <input class="bg-transparent border-none focus:ring-0 text-body-md w-48" placeholder="Search profiles..." type="text"/>
+      </div>
+      <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">notifications</button>
+      <div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+        <img class="w-full h-full object-cover" data-alt="A professional studio portrait of a sophisticated middle-aged man with a kind smile, wearing a sharp charcoal suit. The lighting is soft and warm, reflecting a high-end matrimonial profile photo. The background is a blurred, elegant library setting with rich mahogany tones, maintaining the Modern Premium aesthetic of Eternal Ties." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv8uQT-urxlL92veKP4tFS3rvZDxBkXBANkctohawGYvcXKU8zVNzFuLcaMWcPhNCiy4MKQBRhx-9nmrQnZ5DhqFE4N24jC3dWhxxFP2yVyDuoZ0PH0Io0xS0tbIMGZsSjL7B-n-hNzXf7KXYbqLxzV3MkWchCrkRV-j-zmh5STg6G03I7lIEv_8_D6vUpfYlAFkuyDI9-K8Tlj5KtisQAGuyvLVA6HPjcb5wUY3yel3_wEEgAWFufRjYwRZpZNaxcEVqHydsHg7Ux"/>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="flex flex-1 w-full max-w-container-max mx-auto px-margin-desktop gap-gutter py-stack-lg">
+  <!-- Sidebar Navigation (SideNavBar structure context) -->
+  <aside class="hidden lg:flex flex-col w-64 h-fit sticky top-24 bg-surface-container-low dark:bg-surface-container-high rounded-xl p-stack-md custom-shadow">
+    <div class="mb-stack-lg">
+      <h2 class="font-headline-md text-headline-md text-primary mb-2">Refine Search</h2>
+      <p class="font-label-md text-label-md text-on-tertiary-fixed-variant">Find your perfect match</p>
+    </div>
+    <!-- Filter Categories -->
+    <div class="space-y-stack-lg overflow-y-auto pr-2 max-h-[716px] filter-sidebar">
+      <!-- Age Range -->
+      <section>
+        <label class="font-label-lg text-label-lg text-primary block mb-stack-sm">Age Range</label>
+        <div class="flex items-center gap-2">
+          <input class="w-full border-outline-variant rounded-lg p-2 focus:border-secondary-fixed focus:ring-secondary-fixed" type="number" value="28"/>
+          <span class="text-outline">to</span>
+          <input class="w-full border-outline-variant rounded-lg p-2 focus:border-secondary-fixed focus:ring-secondary-fixed" type="number" value="45"/>
+        </div>
+      </section>
+      <!-- Location -->
+      <section>
+        <label class="font-label-lg text-label-lg text-primary block mb-stack-sm">Location</label>
+        <select class="w-full border-outline-variant rounded-lg p-2 focus:border-secondary-fixed focus:ring-secondary-fixed">
+          <option>All Cities</option>
+          <option>London</option>
+          <option>New York</option>
+          <option>Mumbai</option>
+          <option>Dubai</option>
+        </select>
+      </section>
+      <!-- Education -->
+      <section>
+        <label class="font-label-lg text-label-lg text-primary block mb-stack-sm">Education</label>
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input checked="" class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Post Graduate</span>
+          </label>
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Doctorate</span>
+          </label>
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Bachelors</span>
+          </label>
+        </div>
+      </section>
+      <!-- Occupation -->
+      <section>
+        <label class="font-label-lg text-label-lg text-primary block mb-stack-sm">Occupation</label>
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Medical Professional</span>
+          </label>
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Engineer/Tech</span>
+          </label>
+          <label class="flex items-center gap-2 font-body-md cursor-pointer">
+            <input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+            <span>Entrepreneur</span>
+          </label>
+        </div>
+      </section>
+      <!-- Interests -->
+      <section>
+        <label class="font-label-lg text-label-lg text-primary block mb-stack-sm">Interests</label>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 bg-secondary-fixed/30 text-on-secondary-fixed-variant rounded-full text-label-md cursor-pointer hover:bg-secondary-fixed/50 transition-colors">Travel</span>
+          <span class="px-3 py-1 bg-secondary-fixed/30 text-on-secondary-fixed-variant rounded-full text-label-md cursor-pointer hover:bg-secondary-fixed/50 transition-colors">Reading</span>
+          <span class="px-3 py-1 bg-secondary-fixed/30 text-on-secondary-fixed-variant rounded-full text-label-md cursor-pointer hover:bg-secondary-fixed/50 transition-colors">Fitness</span>
+          <span class="px-3 py-1 bg-secondary-fixed/30 text-on-secondary-fixed-variant rounded-full text-label-md cursor-pointer hover:bg-secondary-fixed/50 transition-colors">Art</span>
+        </div>
+      </section>
+    </div>
+    <button class="w-full mt-stack-lg bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined text-sm">filter_alt</span> Apply Filters
+    </button>
+  </aside>
+  <!-- Main Content Area -->
+  <main class="flex-1">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-stack-lg gap-4">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg text-primary">Discover Matches</h1>
+        <p class="text-on-surface-variant font-body-lg text-body-lg">Curated profiles tailored to your preferences</p>
+      </div>
+      <div class="flex items-center gap-stack-md text-label-lg">
+        <span class="text-outline">Sort by:</span>
+        <button class="flex items-center gap-1 font-bold text-primary">Compatibility <span class="material-symbols-outlined">expand_more</span></button>
+      </div>
+    </div>
+    <!-- Bento Grid of Profile Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+      <!-- Profile Card 1 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A portrait of an elegant woman in her early 30s with a warm and approachable expression. She is standing in a brightly lit garden at sunset, with golden hour light catching her hair. The aesthetic is clean and modern, representing a premium matrimonial profile. The colors are soft and warm, primarily peaches and creams." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaD-2T3BnN6TzUxFtegI9iQvaIgxDVCJKV7p95dDAIAPJnpK1XPzJ-LyOegomCDXAO-Yt3CiLUnxYgCRMrxuzWgMnTXWyf3et-7JEfoZrhgfWhEJDN1C23uuEN5ecX_AEiY2c5nyhKzl4kyiFECk0p1kP6qPdHpCPHq3bCl_meBNY-msJeAk2aOMAI1QVyszk8YiSGcumePvGJbJW0x_0c_Nfv4P8KLoC-9T8lMJopktXIBAKqdhlMNUWaKSZ_MwLFnDFANUKS1VUA"/>
+          <div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
+                            </span>
+          </div>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Ananya Sharma, 31</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">Creative Director • Mumbai</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">MBA</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Non-smoker</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+      <!-- Profile Card 2 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A professional and confident man in his late 30s sitting in a modern office with large windows overlooking a city skyline. He is wearing a tailored navy blazer and has a friendly yet serious demeanor. The lighting is bright and airy, consistent with a high-end matchmaking service. The overall mood is sophisticated and established." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZVNNkJgiyqL5v6muZllmqnAWylEF-g9ZTTjgnv4Ayge7J7xludBA-1gF32bHGpjEYlZlZIv2HPX4qriN67UecrGOypeo6BPjQP091Il9IEXRZWPMq-hHYLtpz_QAPRwBKf3_t96TZlVnXrnPpQg7rmFc3bAXuFtkmbsw7hosMr8h_8EqekPqstNS3-mURdJ3-oIt5nxkQHHlTqHijYdzBWlf6A8lvBX97zdIMsvWv1-UPE31IvvcRPE2oB_KFobyulFL-MLZYLlz5"/>
+          <div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">workspace_premium</span> Premium
+                            </span>
+          </div>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Vikram Goel, 38</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">Software Architect • London</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">MS, Stanford</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Yoga Enthusiast</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+      <!-- Profile Card 3 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A portrait of a cheerful woman in her mid 40s laughing softly, captured in an upscale cafe. She has an elegant, mature style and exudes warmth and wisdom. The lighting is soft and flattering, highlighting her expressive eyes. The background is softly out of focus, creating a professional and premium editorial feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChx9FA3kX7wKAvmDLHwuzN3o3HepAcayezo-f2u10u95c5N4lI3dGrkP5A9BdcjX-8kYL4Yq5m5ItcmmuE9YnBQVP1S9ELMD8eV70344kwZzy51TqoIzT5YH81cxEnW7UafIUWqYO3rYRI7k7HMjSvBUPQMGY72UPQKljKmQdXURm505ZqwVBdOqUKnashshsp0j3CBMqv0WfrToRLuYCxKpJhS0mOGMLwzygJuPVc-mwNbmX009AkReJhgWCcabmO_ai9ASFzUEzv"/>
+          <div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
+                            </span>
+          </div>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Sanya Mirza, 44</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">Pediatrician • New York</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">MD Medicine</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Classical Music</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+      <!-- Profile Card 4 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A tall, athletic man in his early 50s standing on a scenic hiking trail with mountains in the background. He is wearing high-quality activewear and has a ruggedly handsome appearance. The image is bright and crisp, representing an active and healthy lifestyle. The aesthetic is clean and premium, suitable for an exclusive matrimonial site." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt1KXRpkJRmMOAqYZ55T1PhD_QGjaSK4NOcRaYxCjFlXlrBTWWKwUT-4QK2xGXNHPMbbtIy63KjQsUjurfpn2AJSV2KKjpS6Vx7zWL3nfbt_vtABauZjeYC3yn9h1YJhkIMYXi78PIamiKPhykCzVoI5MHPGoboYrkAIa1HjHCzys8RJlhV_jnwu94pn3Sm_1ftaTE8omefj6E6c7yMXWPtIj5aktddfYoLGpmFEWJ6vMrvMvaFRy-2BuP7pXrlor3LyVu8NCM-8f2"/>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Rajiv Khanna, 52</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">CEO, Tech Ventures • Dubai</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">MBA, INSEAD</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Adventurer</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+      <!-- Profile Card 5 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A close-up portrait of a serene woman in her late 20s with a focus on her soulful expression. She is in a minimalist art gallery, surrounded by soft whites and subtle neutral tones. Her style is contemporary and sophisticated. The lighting is exquisite and gentle, conveying a sense of calm and intentionality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaoQt6I-Fbxq6EWGgijHsF4uh1Ymi10SV68UdUNr5S6c6kfj4omWmmsOldZAbxuj5snFHxcDpQsIZjGiQ5iy4KRQ0sNghL1MnX814FdS_QckhhqkRgI5h6Gu8fHfaR5QP6SItQ_tVO1w0a4g1Mr1mb-sRRAzBUYMkv1qPpMt4x2vffN7EB4k6dH1MSceTly97kSZFkSQicamVIhd2KDpPU2Suswr6z3prl0KnoKJnM4jrUJmAjdFs_hLnmq1v5fec-6nUDV3-CsgOf"/>
+          <div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">workspace_premium</span> Premium
+                            </span>
+          </div>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Meera Iyer, 29</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">Art Curator • Chennai</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Masters in Art History</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Sustainability Advocate</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+      <!-- Profile Card 6 -->
+      <div class="bg-surface-container-lowest rounded-xl overflow-hidden border border-surface-container-highest custom-shadow group transition-all duration-300 hover:-translate-y-1">
+        <div class="relative h-80 overflow-hidden">
+          <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="A man in his mid 30s with a kind and intelligent look, reading a book in a sunlit corner of a modern apartment. He has a warm, relaxed posture. The aesthetic is domestic yet highly premium, with clean lines and a palette of warm woods and soft fabrics. The light is natural and abundant." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1Nekc9IrRKTrQ6YsuIJma23gViMWGG_jh-7hlnyWgpKJWvjZFH3gj2yFGaJr4n79u1OhF77VepxxHEFIvQDav2TIWFe4HhbeHDhH5MPFzwEW3O5YWNs_5GEqxgCMDUf6LbKQn0vS0A4Eg3d8INNAMqyPoOs72e3OUfBAJ6HKNCXuDxGGeWtWR19ZhN2Lh6KZV0Py-WJv_O8onw5dfgd0MS7XiNxYRw7x0EtoRdI7_Es5IMprQ71fDKxNK_qs-GZ9O_ks_gj6txSni"/>
+          <div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span> Verified
+                            </span>
+          </div>
+        </div>
+        <div class="p-stack-md">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <h3 class="font-headline-md text-headline-md text-primary">Kabir Das, 36</h3>
+              <p class="text-on-surface-variant font-label-lg text-label-lg">Research Scientist • Bangalore</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-stack-md">
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">PhD Genetics</span>
+            <span class="px-2 py-1 bg-surface-container-high rounded text-label-md">Avid Reader</span>
+          </div>
+          <button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-lg text-label-lg transition-all active:scale-95 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            Express Interest
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Pagination -->
+    <div class="mt-stack-lg flex justify-center items-center gap-4">
+      <button class="w-10 h-10 flex items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <span class="font-label-lg text-label-lg text-primary">Page 1 of 12</span>
+      <button class="w-10 h-10 flex items-center justify-center rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+  </main>
+</div>
+<!-- Footer -->
+<footer class="w-full mt-stack-lg bg-surface-container-highest dark:bg-surface-container-low">
+  <div class="w-full px-margin-desktop py-stack-lg flex flex-col items-center gap-stack-md text-center max-w-container-max mx-auto">
+    <span class="font-headline-md text-headline-md text-primary">Eternal Ties</span>
+    <div class="flex flex-wrap justify-center gap-gutter">
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Community Guidelines</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Support</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Privacy Policy</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" href="#">Terms of Service</a>
+    </div>
+    <p class="text-on-surface-variant dark:text-outline-variant font-body-md text-body-md opacity-80">
+      © 2024 Eternal Ties Matrimonial Services. Designed for lasting connections.
+    </p>
+  </div>
+</footer>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface dark:bg-surface-container border-t border-outline-variant md:hidden shadow-lg">
+  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high p-2 transition-all active:scale-90 duration-150" href="#">
+    <span class="material-symbols-outlined">home</span>
+    <span class="font-label-md text-label-md">Home</span>
+  </a>
+  <a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 active:scale-90 duration-150" href="#">
+    <span class="material-symbols-outlined">group</span>
+    <span class="font-label-md text-label-md">Matches</span>
+  </a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high p-2 transition-all active:scale-90 duration-150" href="#">
+    <span class="material-symbols-outlined">chat_bubble</span>
+    <span class="font-label-md text-label-md">Chat</span>
+  </a>
+  <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high p-2 transition-all active:scale-90 duration-150" href="#">
+    <span class="material-symbols-outlined">account_circle</span>
+    <span class="font-label-md text-label-md">Profile</span>
+  </a>
+</nav>
+<script>
+  // Simple Interaction Script
+  document.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', function(e) {
+          if (this.innerText.includes('Express Interest')) {
+              const originalText = this.innerHTML;
+              this.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Sending...';
+              this.classList.add('opacity-80');
+
+              setTimeout(() => {
+                  this.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Interest Sent';
+                  this.classList.remove('bg-primary');
+                  this.classList.add('bg-secondary', 'text-white');
+              }, 1200);
+          }
+      });
+  });
+
+  // Mobile Filter Toggle (Conceptual)
+  const sidebar = document.querySelector('aside');
+  // This could be implemented with a floating action button on mobile to show/hide filters
+</script>
+</body></html>
